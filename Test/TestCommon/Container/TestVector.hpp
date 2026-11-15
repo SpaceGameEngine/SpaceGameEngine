@@ -178,6 +178,27 @@ TEST(Vector, CopyConstructionTest)
 	ASSERT_EQ(v6.GetSize(), v4.GetSize());
 	for (int i = 0; i < v6.GetSize(); i++)
 		ASSERT_EQ(v4[i], v6[i]);
+
+	Vector<test_vector_class, MemoryManagerAllocator> v7;
+	ASSERT_EQ(v7.GetSize(), 0);
+	Vector<test_vector_class, MemoryManagerAllocator> v8 = v7;
+	ASSERT_EQ(v8.GetSize(), 0);
+	ASSERT_EQ(v8.GetBegin(), v8.GetEnd());
+	Vector<test_vector_class, StdAllocator> v9 = v7;
+	ASSERT_EQ(v9.GetSize(), 0);
+	ASSERT_EQ(v9.GetBegin(), v9.GetEnd());
+	for (int i = 0; i < 3; i++)
+	{
+		v8.PushBack(test_vector_class(i));
+		v9.PushBack(test_vector_class(i));
+	}
+	ASSERT_EQ(v8.GetSize(), 3);
+	ASSERT_EQ(v9.GetSize(), 3);
+	for (SizeType i = 0; i < 3; i++)
+	{
+		ASSERT_EQ(v8[i].content, i);
+		ASSERT_EQ(v9[i].content, i);
+	}
 }
 
 TEST(Vector, MoveConstructionTest)
@@ -216,6 +237,29 @@ TEST(Vector, MoveConstructionTest)
 	ASSERT_EQ(v6.GetSize(), 3);
 	for (int i = 0; i < v6.GetSize(); i++)
 		ASSERT_EQ(v6[i], i);
+
+	Vector<test_vector_class, MemoryManagerAllocator> v7_1;
+	Vector<test_vector_class, MemoryManagerAllocator> v7_2;
+	ASSERT_EQ(v7_1.GetSize(), 0);
+	ASSERT_EQ(v7_2.GetSize(), 0);
+	Vector<test_vector_class, MemoryManagerAllocator> v8 = std::move(v7_1);
+	ASSERT_EQ(v8.GetSize(), 0);
+	ASSERT_EQ(v8.GetBegin(), v8.GetEnd());
+	Vector<test_vector_class, StdAllocator> v9 = std::move(v7_2);
+	ASSERT_EQ(v9.GetSize(), 0);
+	ASSERT_EQ(v9.GetBegin(), v9.GetEnd());
+	for (int i = 0; i < 3; i++)
+	{
+		v8.PushBack(test_vector_class(i));
+		v9.PushBack(test_vector_class(i));
+	}
+	ASSERT_EQ(v8.GetSize(), 3);
+	ASSERT_EQ(v9.GetSize(), 3);
+	for (SizeType i = 0; i < 3; i++)
+	{
+		ASSERT_EQ(v8[i].content, i);
+		ASSERT_EQ(v9[i].content, i);
+	}
 }
 
 TEST(Vector, CopyAssignmentTest)
@@ -355,6 +399,35 @@ TEST(Vector, CopyAssignmentTest)
 	{
 		ASSERT_TRUE(v4_3.GetObject(i) == v3.GetObject(i));
 	}
+
+	Vector<test_vector_class, MemoryManagerAllocator> v5;
+	ASSERT_EQ(v5.GetSize(), 0);
+	Vector<test_vector_class, StdAllocator> v5_1;
+	ASSERT_EQ(v5_1.GetSize(), 0);
+	v1_1 = v5;
+	ASSERT_EQ(v1_1.GetSize(), 0);
+	ASSERT_EQ(v1_1.GetBegin(), v1_1.GetEnd());
+	v2_1 = v5;
+	ASSERT_EQ(v2_1.GetSize(), 0);
+	ASSERT_EQ(v2_1.GetBegin(), v2_1.GetEnd());
+	v1_2 = v5_1;
+	ASSERT_EQ(v1_2.GetSize(), 0);
+	ASSERT_EQ(v1_2.GetBegin(), v1_2.GetEnd());
+	for (int i = 0; i < 3; i++)
+	{
+		v1_1.PushBack(test_vector_class(i));
+		v2_1.PushBack(test_vector_class(i));
+		v1_2.PushBack(test_vector_class(i));
+	}
+	ASSERT_EQ(v1_1.GetSize(), 3);
+	ASSERT_EQ(v2_1.GetSize(), 3);
+	ASSERT_EQ(v1_2.GetSize(), 3);
+	for (SizeType i = 0; i < 3; i++)
+	{
+		ASSERT_EQ(v1_1[i].content, i);
+		ASSERT_EQ(v2_1[i].content, i);
+		ASSERT_EQ(v1_2[i].content, i);
+	}
 }
 
 TEST(Vector, MoveAssignmentTest)
@@ -452,6 +525,29 @@ TEST(Vector, MoveAssignmentTest)
 	for (SizeType i = 0; i < v8.GetSize(); i++)
 	{
 		ASSERT_EQ(v8[i], i);
+	}
+
+	Vector<test_vector_class, MemoryManagerAllocator> v9 = {0, 1, 2};
+	ASSERT_EQ(v9.GetSize(), 3);
+	v9 = Vector<test_vector_class, MemoryManagerAllocator>();
+	ASSERT_EQ(v9.GetSize(), 0);
+	ASSERT_EQ(v9.GetBegin(), v9.GetEnd());
+	Vector<test_vector_class, MemoryManagerAllocator> v10 = {0, 1, 2};
+	ASSERT_EQ(v10.GetSize(), 3);
+	v10 = Vector<test_vector_class, StdAllocator>();
+	ASSERT_EQ(v10.GetSize(), 0);
+	ASSERT_EQ(v10.GetBegin(), v10.GetEnd());
+	for (int i = 0; i < 3; i++)
+	{
+		v9.PushBack(test_vector_class(i));
+		v10.PushBack(test_vector_class(i));
+	}
+	ASSERT_EQ(v9.GetSize(), 3);
+	ASSERT_EQ(v10.GetSize(), 3);
+	for (SizeType i = 0; i < 3; i++)
+	{
+		ASSERT_EQ(v9[i].content, i);
+		ASSERT_EQ(v10[i].content, i);
 	}
 }
 

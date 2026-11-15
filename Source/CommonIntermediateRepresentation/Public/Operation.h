@@ -31,6 +31,7 @@ namespace SpaceGameEngine::CommonIntermediateRepresentation
 	class Dialect;
 	class Value;
 	class ResultValue;
+	class BlockValue;
 	class Type;
 
 	class COMMON_INTERMEDIATE_REPRESENTATION_API OperationType : public DynamicCastHelperForBase<OperationType>, public InterfaceContainer<OperationType>
@@ -62,6 +63,7 @@ namespace SpaceGameEngine::CommonIntermediateRepresentation
 
 	public:
 		friend class OperationBuilder;
+		friend class BlockValue;
 
 		~Operation();
 		Operation(const Operation&) = delete;
@@ -79,16 +81,21 @@ namespace SpaceGameEngine::CommonIntermediateRepresentation
 
 		const DictionaryAttribute& GetAttributes() const;
 
+		const BlockValue* GetBelongedBlock() const;
+
 		bool Verify() const;
 
 	private:
 		void LinkValues();
+
+		void SetBelongedBlock(const BlockValue& block);
 
 	private:
 		const OperationType* m_OperationType;
 		Vector<const ResultValue*> m_Results;
 		Vector<const Value*> m_Arguments;
 		DictionaryAttribute m_Attributes;
+		const BlockValue* m_BelongedBlock;
 	};
 
 	class COMMON_INTERMEDIATE_REPRESENTATION_API InferReturnTypeOperationTypeInterface

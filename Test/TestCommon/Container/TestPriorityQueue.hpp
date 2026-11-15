@@ -260,8 +260,33 @@ TEST(PriorityQueue, CopyConstructionTest)
 	}
 	ASSERT_EQ(ppq->GetSize(), 0);
 
+	PriorityQueue<test_priority_queue_object>* ppq3 = new PriorityQueue<test_priority_queue_object>();
+	ASSERT_EQ(ppq3->GetSize(), 0);
+
+	PriorityQueue<test_priority_queue_object>* ppq4 = new PriorityQueue<test_priority_queue_object>(*ppq3);
+
+	ASSERT_EQ(ppq3->GetSize(), 0);
+	ASSERT_EQ(ppq4->GetSize(), 0);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ppq4->Push(test_priority_queue_object(i));
+		ASSERT_EQ(ppq4->GetTop().val, 0);
+	}
+	ASSERT_EQ(ppq4->GetSize(), test_size);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ASSERT_EQ(ppq4->GetTop().val, i);
+		ppq4->Pop();
+		ASSERT_EQ(ppq4->GetSize(), test_size - 1 - i);
+	}
+	ASSERT_EQ(ppq4->GetSize(), 0);
+
 	delete ppq;
 	delete ppq2;
+	delete ppq3;
+	delete ppq4;
 
 	for (int i = 0; i < test_size; ++i)
 	{
@@ -299,8 +324,32 @@ TEST(PriorityQueue, MoveConstructionTest)
 	}
 	ASSERT_EQ(ppq2->GetSize(), 0);
 
+	PriorityQueue<test_priority_queue_object>* ppq3 = new PriorityQueue<test_priority_queue_object>();
+	ASSERT_EQ(ppq3->GetSize(), 0);
+
+	PriorityQueue<test_priority_queue_object>* ppq4 = new PriorityQueue<test_priority_queue_object>(std::move(*ppq3));
+
+	ASSERT_EQ(ppq4->GetSize(), 0);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ppq4->Push(test_priority_queue_object(i));
+		ASSERT_EQ(ppq4->GetTop().val, 0);
+	}
+	ASSERT_EQ(ppq4->GetSize(), test_size);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ASSERT_EQ(ppq4->GetTop().val, i);
+		ppq4->Pop();
+		ASSERT_EQ(ppq4->GetSize(), test_size - 1 - i);
+	}
+	ASSERT_EQ(ppq4->GetSize(), 0);
+
 	delete ppq;
 	delete ppq2;
+	delete ppq3;
+	delete ppq4;
 
 	for (int i = 0; i < test_size; ++i)
 	{
@@ -349,8 +398,36 @@ TEST(PriorityQueue, CopyAssignmentTest)
 	}
 	ASSERT_EQ(ppq->GetSize(), 0);
 
+	for (int i = 0; i < test_size; ++i)
+		ppq2->Push(test_priority_queue_object(i));
+	ASSERT_EQ(ppq2->GetSize(), test_size);
+
+	PriorityQueue<test_priority_queue_object>* ppq3 = new PriorityQueue<test_priority_queue_object>();
+	ASSERT_EQ(ppq3->GetSize(), 0);
+
+	*ppq2 = *ppq3;
+
+	ASSERT_EQ(ppq3->GetSize(), 0);
+	ASSERT_EQ(ppq2->GetSize(), 0);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ppq2->Push(test_priority_queue_object(i));
+		ASSERT_EQ(ppq2->GetTop().val, 0);
+	}
+	ASSERT_EQ(ppq2->GetSize(), test_size);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ASSERT_EQ(ppq2->GetTop().val, i);
+		ppq2->Pop();
+		ASSERT_EQ(ppq2->GetSize(), test_size - 1 - i);
+	}
+	ASSERT_EQ(ppq2->GetSize(), 0);
+
 	delete ppq;
 	delete ppq2;
+	delete ppq3;
 
 	for (int i = 0; i < test_size; ++i)
 	{
@@ -391,8 +468,35 @@ TEST(PriorityQueue, MoveAssignmentTest)
 	}
 	ASSERT_EQ(ppq2->GetSize(), 0);
 
+	for (int i = 0; i < test_size; ++i)
+		ppq2->Push(test_priority_queue_object(i));
+	ASSERT_EQ(ppq2->GetSize(), test_size);
+
+	PriorityQueue<test_priority_queue_object>* ppq3 = new PriorityQueue<test_priority_queue_object>();
+	ASSERT_EQ(ppq3->GetSize(), 0);
+
+	*ppq2 = std::move(*ppq3);
+
+	ASSERT_EQ(ppq2->GetSize(), 0);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ppq2->Push(test_priority_queue_object(i));
+		ASSERT_EQ(ppq2->GetTop().val, 0);
+	}
+	ASSERT_EQ(ppq2->GetSize(), test_size);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ASSERT_EQ(ppq2->GetTop().val, i);
+		ppq2->Pop();
+		ASSERT_EQ(ppq2->GetSize(), test_size - 1 - i);
+	}
+	ASSERT_EQ(ppq2->GetSize(), 0);
+
 	delete ppq;
 	delete ppq2;
+	delete ppq3;
 
 	for (int i = 0; i < test_size; ++i)
 	{
@@ -438,8 +542,33 @@ TEST(PriorityQueue, AnotherAllocatorCopyConstructionTest)
 	}
 	ASSERT_EQ(ppq->GetSize(), 0);
 
+	PriorityQueue<test_priority_queue_object, Less<test_priority_queue_object>, StdAllocator>* ppq3 = new PriorityQueue<test_priority_queue_object, Less<test_priority_queue_object>, StdAllocator>();
+	ASSERT_EQ(ppq3->GetSize(), 0);
+
+	PriorityQueue<test_priority_queue_object, Less<test_priority_queue_object>, MemoryManagerAllocator>* ppq4 = new PriorityQueue<test_priority_queue_object, Less<test_priority_queue_object>, MemoryManagerAllocator>(*ppq3);
+
+	ASSERT_EQ(ppq3->GetSize(), 0);
+	ASSERT_EQ(ppq4->GetSize(), 0);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ppq4->Push(test_priority_queue_object(i));
+		ASSERT_EQ(ppq4->GetTop().val, 0);
+	}
+	ASSERT_EQ(ppq4->GetSize(), test_size);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ASSERT_EQ(ppq4->GetTop().val, i);
+		ppq4->Pop();
+		ASSERT_EQ(ppq4->GetSize(), test_size - 1 - i);
+	}
+	ASSERT_EQ(ppq4->GetSize(), 0);
+
 	delete ppq;
 	delete ppq2;
+	delete ppq3;
+	delete ppq4;
 
 	for (int i = 0; i < test_size; ++i)
 	{
@@ -477,8 +606,32 @@ TEST(PriorityQueue, AnotherAllocatorMoveConstructionTest)
 	}
 	ASSERT_EQ(ppq2->GetSize(), 0);
 
+	PriorityQueue<test_priority_queue_object, Less<test_priority_queue_object>, StdAllocator>* ppq3 = new PriorityQueue<test_priority_queue_object, Less<test_priority_queue_object>, StdAllocator>();
+	ASSERT_EQ(ppq3->GetSize(), 0);
+
+	PriorityQueue<test_priority_queue_object, Less<test_priority_queue_object>, MemoryManagerAllocator>* ppq4 = new PriorityQueue<test_priority_queue_object, Less<test_priority_queue_object>, MemoryManagerAllocator>(std::move(*ppq3));
+
+	ASSERT_EQ(ppq4->GetSize(), 0);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ppq4->Push(test_priority_queue_object(i));
+		ASSERT_EQ(ppq4->GetTop().val, 0);
+	}
+	ASSERT_EQ(ppq4->GetSize(), test_size);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ASSERT_EQ(ppq4->GetTop().val, i);
+		ppq4->Pop();
+		ASSERT_EQ(ppq4->GetSize(), test_size - 1 - i);
+	}
+	ASSERT_EQ(ppq4->GetSize(), 0);
+
 	delete ppq;
 	delete ppq2;
+	delete ppq3;
+	delete ppq4;
 
 	for (int i = 0; i < test_size; ++i)
 	{
@@ -527,8 +680,36 @@ TEST(PriorityQueue, AnotherAllocatorCopyAssignmentTest)
 	}
 	ASSERT_EQ(ppq->GetSize(), 0);
 
+	for (int i = 0; i < test_size; ++i)
+		ppq2->Push(test_priority_queue_object(i));
+	ASSERT_EQ(ppq2->GetSize(), test_size);
+
+	PriorityQueue<test_priority_queue_object, Less<test_priority_queue_object>, StdAllocator>* ppq3 = new PriorityQueue<test_priority_queue_object, Less<test_priority_queue_object>, StdAllocator>();
+	ASSERT_EQ(ppq3->GetSize(), 0);
+
+	*ppq2 = *ppq3;
+
+	ASSERT_EQ(ppq3->GetSize(), 0);
+	ASSERT_EQ(ppq2->GetSize(), 0);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ppq2->Push(test_priority_queue_object(i));
+		ASSERT_EQ(ppq2->GetTop().val, 0);
+	}
+	ASSERT_EQ(ppq2->GetSize(), test_size);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ASSERT_EQ(ppq2->GetTop().val, i);
+		ppq2->Pop();
+		ASSERT_EQ(ppq2->GetSize(), test_size - 1 - i);
+	}
+	ASSERT_EQ(ppq2->GetSize(), 0);
+
 	delete ppq;
 	delete ppq2;
+	delete ppq3;
 
 	for (int i = 0; i < test_size; ++i)
 	{
@@ -569,8 +750,35 @@ TEST(PriorityQueue, AnotherAllocatorMoveAssignmentTest)
 	}
 	ASSERT_EQ(ppq2->GetSize(), 0);
 
+	for (int i = 0; i < test_size; ++i)
+		ppq2->Push(test_priority_queue_object(i));
+	ASSERT_EQ(ppq2->GetSize(), test_size);
+
+	PriorityQueue<test_priority_queue_object, Less<test_priority_queue_object>, StdAllocator>* ppq3 = new PriorityQueue<test_priority_queue_object, Less<test_priority_queue_object>, StdAllocator>();
+	ASSERT_EQ(ppq3->GetSize(), 0);
+
+	*ppq2 = std::move(*ppq3);
+
+	ASSERT_EQ(ppq2->GetSize(), 0);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ppq2->Push(test_priority_queue_object(i));
+		ASSERT_EQ(ppq2->GetTop().val, 0);
+	}
+	ASSERT_EQ(ppq2->GetSize(), test_size);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ASSERT_EQ(ppq2->GetTop().val, i);
+		ppq2->Pop();
+		ASSERT_EQ(ppq2->GetSize(), test_size - 1 - i);
+	}
+	ASSERT_EQ(ppq2->GetSize(), 0);
+
 	delete ppq;
 	delete ppq2;
+	delete ppq3;
 
 	for (int i = 0; i < test_size; ++i)
 	{

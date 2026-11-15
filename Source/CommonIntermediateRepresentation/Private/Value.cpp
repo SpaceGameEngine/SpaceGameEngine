@@ -172,6 +172,8 @@ SGE_DEFINE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::Comm
 BlockValue::BlockValue(List<Operation>&& operations)
 	: m_Operations(std::move(operations))
 {
+	for (auto iter = m_Operations.GetBegin(); iter != m_Operations.GetEnd(); ++iter)
+		iter->SetBelongedBlock(*this);
 }
 
 BlockValue::~BlockValue()

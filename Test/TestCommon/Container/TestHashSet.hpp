@@ -791,8 +791,30 @@ TEST(HashSet, CopyConstructionTest)
 		ASSERT_EQ((*phs2)[test_hashset_object(i)].key, i);
 	}
 
+	HashSet<test_hashset_object>* phs3 = new HashSet<test_hashset_object>();
+	HashSet<test_hashset_object>* phs4 = new HashSet<test_hashset_object>(*phs3);
+
+	ASSERT_EQ(phs3->GetSize(), 0);
+	ASSERT_EQ(phs4->GetSize(), 0);
+	ASSERT_TRUE(phs4->GetBegin() == phs4->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = phs4->Insert(test_hashset_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(phs4->GetSize(), test_size);
+	ASSERT_EQ(phs4->GetBucketQuantity(), phs4->GetCorrectBucketQuantity(phs4->GetLoadFactor(), phs4->GetSize()));
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*phs4)[test_hashset_object(i)].key, i);
+	}
+
 	delete phs;
 	delete phs2;
+	delete phs3;
+	delete phs4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 2);
@@ -830,8 +852,29 @@ TEST(HashSet, MoveConstructionTest)
 		ASSERT_EQ((*phs2)[test_hashset_object(i)].key, i);
 	}
 
+	HashSet<test_hashset_object>* phs3 = new HashSet<test_hashset_object>();
+	HashSet<test_hashset_object>* phs4 = new HashSet<test_hashset_object>(std::move(*phs3));
+
+	ASSERT_EQ(phs4->GetSize(), 0);
+	ASSERT_TRUE(phs4->GetBegin() == phs4->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = phs4->Insert(test_hashset_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(phs4->GetSize(), test_size);
+	ASSERT_EQ(phs4->GetBucketQuantity(), phs4->GetCorrectBucketQuantity(phs4->GetLoadFactor(), phs4->GetSize()));
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*phs4)[test_hashset_object(i)].key, i);
+	}
+
 	delete phs;
 	delete phs2;
+	delete phs3;
+	delete phs4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 1);
@@ -880,8 +923,32 @@ TEST(HashSet, CopyAssignmentTest)
 		ASSERT_EQ((*phs2)[test_hashset_object(i)].key, i);
 	}
 
+	HashSet<test_hashset_object>* phs3 = new HashSet<test_hashset_object>();
+
+	ASSERT_EQ(phs3->GetSize(), 0);
+
+	*phs2 = *phs3;
+
+	ASSERT_EQ(phs3->GetSize(), 0);
+	ASSERT_EQ(phs2->GetSize(), 0);
+	ASSERT_TRUE(phs2->GetBegin() == phs2->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = phs2->Insert(test_hashset_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(phs2->GetSize(), test_size);
+	ASSERT_EQ(phs2->GetBucketQuantity(), phs2->GetCorrectBucketQuantity(phs2->GetLoadFactor(), phs2->GetSize()));
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*phs2)[test_hashset_object(i)].key, i);
+	}
+
 	delete phs;
 	delete phs2;
+	delete phs3;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 2);
@@ -923,8 +990,31 @@ TEST(HashSet, MoveAssignmentTest)
 		ASSERT_EQ((*phs2)[test_hashset_object(i)].key, i);
 	}
 
+	HashSet<test_hashset_object>* phs3 = new HashSet<test_hashset_object>();
+
+	ASSERT_EQ(phs3->GetSize(), 0);
+
+	*phs2 = std::move(*phs3);
+
+	ASSERT_EQ(phs2->GetSize(), 0);
+	ASSERT_TRUE(phs2->GetBegin() == phs2->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = phs2->Insert(test_hashset_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(phs2->GetSize(), test_size);
+	ASSERT_EQ(phs2->GetBucketQuantity(), phs2->GetCorrectBucketQuantity(phs2->GetLoadFactor(), phs2->GetSize()));
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*phs2)[test_hashset_object(i)].key, i);
+	}
+
 	delete phs;
 	delete phs2;
+	delete phs3;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 1);
@@ -992,9 +1082,31 @@ TEST(HashSet, AnotherAllocatorCopyConstructionTest)
 		ASSERT_EQ((*phs3)[test_hashset_object(i)].key, i);
 	}
 
+	HashSet<test_hashset_object, Hash<test_hashset_object>, StdAllocator>* phs4 = new HashSet<test_hashset_object, Hash<test_hashset_object>, StdAllocator>();
+	HashSet<test_hashset_object>* phs5 = new HashSet<test_hashset_object>(*phs4);
+
+	ASSERT_EQ(phs4->GetSize(), 0);
+	ASSERT_EQ(phs5->GetSize(), 0);
+	ASSERT_TRUE(phs5->GetBegin() == phs5->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = phs5->Insert(test_hashset_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(phs5->GetSize(), test_size);
+	ASSERT_EQ(phs5->GetBucketQuantity(), phs5->GetCorrectBucketQuantity(phs5->GetLoadFactor(), phs5->GetSize()));
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*phs5)[test_hashset_object(i)].key, i);
+	}
+
 	delete phs;
 	delete phs2;
 	delete phs3;
+	delete phs4;
+	delete phs5;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 3);
@@ -1041,9 +1153,30 @@ TEST(HashSet, AnotherAllocatorMoveConstructionTest)
 		ASSERT_EQ((*phs3)[test_hashset_object(i)].key, i);
 	}
 
+	HashSet<test_hashset_object, Hash<test_hashset_object>, StdAllocator>* phs4 = new HashSet<test_hashset_object, Hash<test_hashset_object>, StdAllocator>();
+	HashSet<test_hashset_object>* phs5 = new HashSet<test_hashset_object>(std::move(*phs4));
+
+	ASSERT_EQ(phs5->GetSize(), 0);
+	ASSERT_TRUE(phs5->GetBegin() == phs5->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = phs5->Insert(test_hashset_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(phs5->GetSize(), test_size);
+	ASSERT_EQ(phs5->GetBucketQuantity(), phs5->GetCorrectBucketQuantity(phs5->GetLoadFactor(), phs5->GetSize()));
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*phs5)[test_hashset_object(i)].key, i);
+	}
+
 	delete phs;
 	delete phs2;
 	delete phs3;
+	delete phs4;
+	delete phs5;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 1);
@@ -1119,9 +1252,33 @@ TEST(HashSet, AnotherAllocatorCopyAssignmentTest)
 		ASSERT_EQ((*phs3)[test_hashset_object(i)].key, i);
 	}
 
+	HashSet<test_hashset_object, Hash<test_hashset_object>, StdAllocator>* phs4 = new HashSet<test_hashset_object, Hash<test_hashset_object>, StdAllocator>();
+
+	ASSERT_EQ(phs4->GetSize(), 0);
+
+	*phs3 = *phs4;
+
+	ASSERT_EQ(phs4->GetSize(), 0);
+	ASSERT_EQ(phs3->GetSize(), 0);
+	ASSERT_TRUE(phs3->GetBegin() == phs3->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = phs3->Insert(test_hashset_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(phs3->GetSize(), test_size);
+	ASSERT_EQ(phs3->GetBucketQuantity(), phs3->GetCorrectBucketQuantity(phs3->GetLoadFactor(), phs3->GetSize()));
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*phs3)[test_hashset_object(i)].key, i);
+	}
+
 	delete phs;
 	delete phs2;
 	delete phs3;
+	delete phs4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 3);
@@ -1176,9 +1333,32 @@ TEST(HashSet, AnotherAllocatorMoveAssignmentTest)
 		ASSERT_EQ((*phs3)[test_hashset_object(i)].key, i);
 	}
 
+	HashSet<test_hashset_object, Hash<test_hashset_object>, StdAllocator>* phs4 = new HashSet<test_hashset_object, Hash<test_hashset_object>, StdAllocator>();
+
+	ASSERT_EQ(phs4->GetSize(), 0);
+
+	*phs3 = std::move(*phs4);
+
+	ASSERT_EQ(phs3->GetSize(), 0);
+	ASSERT_TRUE(phs3->GetBegin() == phs3->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = phs3->Insert(test_hashset_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(phs3->GetSize(), test_size);
+	ASSERT_EQ(phs3->GetBucketQuantity(), phs3->GetCorrectBucketQuantity(phs3->GetLoadFactor(), phs3->GetSize()));
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*phs3)[test_hashset_object(i)].key, i);
+	}
+
 	delete phs;
 	delete phs2;
 	delete phs3;
+	delete phs4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 1);

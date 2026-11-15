@@ -177,6 +177,12 @@ DictionaryAttribute::DictionaryAttribute(const DictionaryAttribute& other)
 		m_Attributes.Insert(iter->m_First, iter->m_Second->Clone());
 }
 
+DictionaryAttribute::DictionaryAttribute(DictionaryAttribute&& other)
+	: m_Attributes(std::move(other.m_Attributes))
+{
+	other.m_Attributes.Clear();
+}
+
 SpaceGameEngine::CommonIntermediateRepresentation::DictionaryAttribute& DictionaryAttribute::operator=(const DictionaryAttribute& other)
 {
 	SGE_ASSERT(SelfAssignmentError, this, &other);
@@ -187,6 +193,19 @@ SpaceGameEngine::CommonIntermediateRepresentation::DictionaryAttribute& Dictiona
 
 	for (auto iter = other.m_Attributes.GetConstBegin(); iter != other.m_Attributes.GetConstEnd(); ++iter)
 		m_Attributes.Insert(iter->m_First, iter->m_Second->Clone());
+
+	return *this;
+}
+
+SpaceGameEngine::CommonIntermediateRepresentation::DictionaryAttribute& DictionaryAttribute::operator=(DictionaryAttribute&& other)
+{
+	SGE_ASSERT(SelfAssignmentError, this, &other);
+
+	for (auto iter = m_Attributes.GetBegin(); iter != m_Attributes.GetEnd(); ++iter)
+		DefaultAllocator::Delete(iter->m_Second);
+
+	m_Attributes = std::move(other.m_Attributes);
+	other.m_Attributes.Clear();
 
 	return *this;
 }

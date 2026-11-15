@@ -881,8 +881,31 @@ TEST(HashMap, CopyConstructionTest)
 		ASSERT_EQ((*phm2)[test_hashmap_object(i)].val, i);
 	}
 
+	HashMap<test_hashmap_object, test_hashmap_object>* phm3 = new HashMap<test_hashmap_object, test_hashmap_object>();
+	HashMap<test_hashmap_object, test_hashmap_object>* phm4 = new HashMap<test_hashmap_object, test_hashmap_object>(*phm3);
+
+	ASSERT_EQ(phm3->GetSize(), 0);
+	ASSERT_EQ(phm4->GetSize(), 0);
+	ASSERT_TRUE(phm4->GetBegin() == phm4->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = phm4->Insert(test_hashmap_object(i), test_hashmap_object(i));
+		ASSERT_EQ(iter.m_First->m_First.val, i);
+		ASSERT_EQ(iter.m_First->m_Second.val, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(phm4->GetSize(), test_size);
+	ASSERT_EQ(phm4->GetBucketQuantity(), phm4->GetCorrectBucketQuantity(phm4->GetLoadFactor(), phm4->GetSize()));
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*phm4)[test_hashmap_object(i)].val, i);
+	}
+
 	delete phm;
 	delete phm2;
+	delete phm3;
+	delete phm4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(key_pool[i], 2);
@@ -927,8 +950,30 @@ TEST(HashMap, MoveConstructionTest)
 		ASSERT_EQ((*phm2)[test_hashmap_object(i)].val, i);
 	}
 
+	HashMap<test_hashmap_object, test_hashmap_object>* phm3 = new HashMap<test_hashmap_object, test_hashmap_object>();
+	HashMap<test_hashmap_object, test_hashmap_object>* phm4 = new HashMap<test_hashmap_object, test_hashmap_object>(std::move(*phm3));
+
+	ASSERT_EQ(phm4->GetSize(), 0);
+	ASSERT_TRUE(phm4->GetBegin() == phm4->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = phm4->Insert(test_hashmap_object(i), test_hashmap_object(i));
+		ASSERT_EQ(iter.m_First->m_First.val, i);
+		ASSERT_EQ(iter.m_First->m_Second.val, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(phm4->GetSize(), test_size);
+	ASSERT_EQ(phm4->GetBucketQuantity(), phm4->GetCorrectBucketQuantity(phm4->GetLoadFactor(), phm4->GetSize()));
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*phm4)[test_hashmap_object(i)].val, i);
+	}
+
 	delete phm;
 	delete phm2;
+	delete phm3;
+	delete phm4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(key_pool[i], 1);
@@ -984,8 +1029,33 @@ TEST(HashMap, CopyAssignmentTest)
 		ASSERT_EQ((*phm2)[test_hashmap_object(i)].val, i);
 	}
 
+	HashMap<test_hashmap_object, test_hashmap_object>* phm3 = new HashMap<test_hashmap_object, test_hashmap_object>();
+
+	ASSERT_EQ(phm3->GetSize(), 0);
+
+	*phm2 = *phm3;
+
+	ASSERT_EQ(phm3->GetSize(), 0);
+	ASSERT_EQ(phm2->GetSize(), 0);
+	ASSERT_TRUE(phm2->GetBegin() == phm2->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = phm2->Insert(test_hashmap_object(i), test_hashmap_object(i));
+		ASSERT_EQ(iter.m_First->m_First.val, i);
+		ASSERT_EQ(iter.m_First->m_Second.val, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(phm2->GetSize(), test_size);
+	ASSERT_EQ(phm2->GetBucketQuantity(), phm2->GetCorrectBucketQuantity(phm2->GetLoadFactor(), phm2->GetSize()));
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*phm2)[test_hashmap_object(i)].val, i);
+	}
+
 	delete phm;
 	delete phm2;
+	delete phm3;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(key_pool[i], 2);
@@ -1034,8 +1104,32 @@ TEST(HashMap, MoveAssignmentTest)
 		ASSERT_EQ((*phm2)[test_hashmap_object(i)].val, i);
 	}
 
+	HashMap<test_hashmap_object, test_hashmap_object>* phm3 = new HashMap<test_hashmap_object, test_hashmap_object>();
+
+	ASSERT_EQ(phm3->GetSize(), 0);
+
+	*phm2 = std::move(*phm3);
+
+	ASSERT_EQ(phm2->GetSize(), 0);
+	ASSERT_TRUE(phm2->GetBegin() == phm2->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = phm2->Insert(test_hashmap_object(i), test_hashmap_object(i));
+		ASSERT_EQ(iter.m_First->m_First.val, i);
+		ASSERT_EQ(iter.m_First->m_Second.val, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(phm2->GetSize(), test_size);
+	ASSERT_EQ(phm2->GetBucketQuantity(), phm2->GetCorrectBucketQuantity(phm2->GetLoadFactor(), phm2->GetSize()));
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*phm2)[test_hashmap_object(i)].val, i);
+	}
+
 	delete phm;
 	delete phm2;
+	delete phm3;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(key_pool[i], 1);
@@ -1110,9 +1204,32 @@ TEST(HashMap, AnotherAllocatorCopyConstructionTest)
 		ASSERT_EQ((*phm3)[test_hashmap_object(i)].val, i);
 	}
 
+	HashMap<test_hashmap_object, test_hashmap_object, Hash<test_hashmap_object>, StdAllocator>* phm4 = new HashMap<test_hashmap_object, test_hashmap_object, Hash<test_hashmap_object>, StdAllocator>();
+	HashMap<test_hashmap_object, test_hashmap_object>* phm5 = new HashMap<test_hashmap_object, test_hashmap_object>(*phm4);
+
+	ASSERT_EQ(phm4->GetSize(), 0);
+	ASSERT_EQ(phm5->GetSize(), 0);
+	ASSERT_TRUE(phm5->GetBegin() == phm5->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = phm5->Insert(test_hashmap_object(i), test_hashmap_object(i));
+		ASSERT_EQ(iter.m_First->m_First.val, i);
+		ASSERT_EQ(iter.m_First->m_Second.val, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(phm5->GetSize(), test_size);
+	ASSERT_EQ(phm5->GetBucketQuantity(), phm5->GetCorrectBucketQuantity(phm5->GetLoadFactor(), phm5->GetSize()));
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*phm5)[test_hashmap_object(i)].val, i);
+	}
+
 	delete phm;
 	delete phm2;
 	delete phm3;
+	delete phm4;
+	delete phm5;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(key_pool[i], 3);
@@ -1166,9 +1283,31 @@ TEST(HashMap, AnotherAllocatorMoveConstructionTest)
 		ASSERT_EQ((*phm3)[test_hashmap_object(i)].val, i);
 	}
 
+	HashMap<test_hashmap_object, test_hashmap_object, Hash<test_hashmap_object>, StdAllocator>* phm4 = new HashMap<test_hashmap_object, test_hashmap_object, Hash<test_hashmap_object>, StdAllocator>();
+	HashMap<test_hashmap_object, test_hashmap_object>* phm5 = new HashMap<test_hashmap_object, test_hashmap_object>(std::move(*phm4));
+
+	ASSERT_EQ(phm5->GetSize(), 0);
+	ASSERT_TRUE(phm5->GetBegin() == phm5->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = phm5->Insert(test_hashmap_object(i), test_hashmap_object(i));
+		ASSERT_EQ(iter.m_First->m_First.val, i);
+		ASSERT_EQ(iter.m_First->m_Second.val, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(phm5->GetSize(), test_size);
+	ASSERT_EQ(phm5->GetBucketQuantity(), phm5->GetCorrectBucketQuantity(phm5->GetLoadFactor(), phm5->GetSize()));
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*phm5)[test_hashmap_object(i)].val, i);
+	}
+
 	delete phm;
 	delete phm2;
 	delete phm3;
+	delete phm4;
+	delete phm5;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(key_pool[i], 3);
@@ -1251,9 +1390,34 @@ TEST(HashMap, AnotherAllocatorCopyAssignmentTest)
 		ASSERT_EQ((*phm3)[test_hashmap_object(i)].val, i);
 	}
 
+	HashMap<test_hashmap_object, test_hashmap_object, Hash<test_hashmap_object>, StdAllocator>* phm4 = new HashMap<test_hashmap_object, test_hashmap_object, Hash<test_hashmap_object>, StdAllocator>();
+
+	ASSERT_EQ(phm4->GetSize(), 0);
+
+	*phm3 = *phm4;
+
+	ASSERT_EQ(phm4->GetSize(), 0);
+	ASSERT_EQ(phm3->GetSize(), 0);
+	ASSERT_TRUE(phm3->GetBegin() == phm3->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = phm3->Insert(test_hashmap_object(i), test_hashmap_object(i));
+		ASSERT_EQ(iter.m_First->m_First.val, i);
+		ASSERT_EQ(iter.m_First->m_Second.val, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(phm3->GetSize(), test_size);
+	ASSERT_EQ(phm3->GetBucketQuantity(), phm3->GetCorrectBucketQuantity(phm3->GetLoadFactor(), phm3->GetSize()));
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*phm3)[test_hashmap_object(i)].val, i);
+	}
+
 	delete phm;
 	delete phm2;
 	delete phm3;
+	delete phm4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(key_pool[i], 3);
@@ -1315,9 +1479,33 @@ TEST(HashMap, AnotherAllocatorMoveAssignmentTest)
 		ASSERT_EQ((*phm3)[test_hashmap_object(i)].val, i);
 	}
 
+	HashMap<test_hashmap_object, test_hashmap_object, Hash<test_hashmap_object>, StdAllocator>* phm4 = new HashMap<test_hashmap_object, test_hashmap_object, Hash<test_hashmap_object>, StdAllocator>();
+
+	ASSERT_EQ(phm4->GetSize(), 0);
+
+	*phm3 = std::move(*phm4);
+
+	ASSERT_EQ(phm3->GetSize(), 0);
+	ASSERT_TRUE(phm3->GetBegin() == phm3->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = phm3->Insert(test_hashmap_object(i), test_hashmap_object(i));
+		ASSERT_EQ(iter.m_First->m_First.val, i);
+		ASSERT_EQ(iter.m_First->m_Second.val, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(phm3->GetSize(), test_size);
+	ASSERT_EQ(phm3->GetBucketQuantity(), phm3->GetCorrectBucketQuantity(phm3->GetLoadFactor(), phm3->GetSize()));
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*phm3)[test_hashmap_object(i)].val, i);
+	}
+
 	delete phm;
 	delete phm2;
 	delete phm3;
+	delete phm4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(key_pool[i], 3);

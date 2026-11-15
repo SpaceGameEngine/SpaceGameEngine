@@ -796,8 +796,30 @@ TEST(HashTable, CopyConstructionTest)
 		ASSERT_EQ((*pht2)[test_hashtable_object(i)].key, i);
 	}
 
+	Detail::HashTable<test_hashtable_object>* pht3 = new Detail::HashTable<test_hashtable_object>();
+	Detail::HashTable<test_hashtable_object>* pht4 = new Detail::HashTable<test_hashtable_object>(*pht3);
+
+	ASSERT_EQ(pht3->GetSize(), 0);
+	ASSERT_EQ(pht4->GetSize(), 0);
+	ASSERT_TRUE(pht4->GetBegin() == pht4->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = pht4->Insert(test_hashtable_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(pht4->GetSize(), test_size);
+	ASSERT_EQ(pht4->GetBucketQuantity(), pht4->GetCorrectBucketQuantity(pht4->GetLoadFactor(), pht4->GetSize()));
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*pht4)[test_hashtable_object(i)].key, i);
+	}
+
 	delete pht;
 	delete pht2;
+	delete pht3;
+	delete pht4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 2);
@@ -835,8 +857,29 @@ TEST(HashTable, MoveConstructionTest)
 		ASSERT_EQ((*pht2)[test_hashtable_object(i)].key, i);
 	}
 
+	Detail::HashTable<test_hashtable_object>* pht3 = new Detail::HashTable<test_hashtable_object>();
+	Detail::HashTable<test_hashtable_object>* pht4 = new Detail::HashTable<test_hashtable_object>(std::move(*pht3));
+
+	ASSERT_EQ(pht4->GetSize(), 0);
+	ASSERT_TRUE(pht4->GetBegin() == pht4->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = pht4->Insert(test_hashtable_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(pht4->GetSize(), test_size);
+	ASSERT_EQ(pht4->GetBucketQuantity(), pht4->GetCorrectBucketQuantity(pht4->GetLoadFactor(), pht4->GetSize()));
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*pht4)[test_hashtable_object(i)].key, i);
+	}
+
 	delete pht;
 	delete pht2;
+	delete pht3;
+	delete pht4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 1);
@@ -885,8 +928,32 @@ TEST(HashTable, CopyAssignmentTest)
 		ASSERT_EQ((*pht2)[test_hashtable_object(i)].key, i);
 	}
 
+	Detail::HashTable<test_hashtable_object>* pht3 = new Detail::HashTable<test_hashtable_object>();
+
+	ASSERT_EQ(pht3->GetSize(), 0);
+
+	*pht2 = *pht3;
+
+	ASSERT_EQ(pht3->GetSize(), 0);
+	ASSERT_EQ(pht2->GetSize(), 0);
+	ASSERT_TRUE(pht2->GetBegin() == pht2->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = pht2->Insert(test_hashtable_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(pht2->GetSize(), test_size);
+	ASSERT_EQ(pht2->GetBucketQuantity(), pht2->GetCorrectBucketQuantity(pht2->GetLoadFactor(), pht2->GetSize()));
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*pht2)[test_hashtable_object(i)].key, i);
+	}
+
 	delete pht;
 	delete pht2;
+	delete pht3;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 2);
@@ -928,8 +995,31 @@ TEST(HashTable, MoveAssignmentTest)
 		ASSERT_EQ((*pht2)[test_hashtable_object(i)].key, i);
 	}
 
+	Detail::HashTable<test_hashtable_object>* pht3 = new Detail::HashTable<test_hashtable_object>();
+
+	ASSERT_EQ(pht3->GetSize(), 0);
+
+	*pht2 = std::move(*pht3);
+
+	ASSERT_EQ(pht2->GetSize(), 0);
+	ASSERT_TRUE(pht2->GetBegin() == pht2->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = pht2->Insert(test_hashtable_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(pht2->GetSize(), test_size);
+	ASSERT_EQ(pht2->GetBucketQuantity(), pht2->GetCorrectBucketQuantity(pht2->GetLoadFactor(), pht2->GetSize()));
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*pht2)[test_hashtable_object(i)].key, i);
+	}
+
 	delete pht;
 	delete pht2;
+	delete pht3;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 1);
@@ -997,9 +1087,31 @@ TEST(HashTable, AnotherAllocatorCopyConstructionTest)
 		ASSERT_EQ((*pht3)[test_hashtable_object(i)].key, i);
 	}
 
+	Detail::HashTable<test_hashtable_object, Hash<test_hashtable_object>, Equal<test_hashtable_object>, StdAllocator>* pht4 = new Detail::HashTable<test_hashtable_object, Hash<test_hashtable_object>, Equal<test_hashtable_object>, StdAllocator>();
+	Detail::HashTable<test_hashtable_object>* pht5 = new Detail::HashTable<test_hashtable_object>(*pht4);
+
+	ASSERT_EQ(pht4->GetSize(), 0);
+	ASSERT_EQ(pht5->GetSize(), 0);
+	ASSERT_TRUE(pht5->GetBegin() == pht5->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = pht5->Insert(test_hashtable_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(pht5->GetSize(), test_size);
+	ASSERT_EQ(pht5->GetBucketQuantity(), pht5->GetCorrectBucketQuantity(pht5->GetLoadFactor(), pht5->GetSize()));
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*pht5)[test_hashtable_object(i)].key, i);
+	}
+
 	delete pht;
 	delete pht2;
 	delete pht3;
+	delete pht4;
+	delete pht5;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 3);
@@ -1046,9 +1158,30 @@ TEST(HashTable, AnotherAllocatorMoveConstructionTest)
 		ASSERT_EQ((*pht3)[test_hashtable_object(i)].key, i);
 	}
 
+	Detail::HashTable<test_hashtable_object, Hash<test_hashtable_object>, Equal<test_hashtable_object>, StdAllocator>* pht4 = new Detail::HashTable<test_hashtable_object, Hash<test_hashtable_object>, Equal<test_hashtable_object>, StdAllocator>();
+	Detail::HashTable<test_hashtable_object>* pht5 = new Detail::HashTable<test_hashtable_object>(std::move(*pht4));
+
+	ASSERT_EQ(pht5->GetSize(), 0);
+	ASSERT_TRUE(pht5->GetBegin() == pht5->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = pht5->Insert(test_hashtable_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(pht5->GetSize(), test_size);
+	ASSERT_EQ(pht5->GetBucketQuantity(), pht5->GetCorrectBucketQuantity(pht5->GetLoadFactor(), pht5->GetSize()));
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*pht5)[test_hashtable_object(i)].key, i);
+	}
+
 	delete pht;
 	delete pht2;
 	delete pht3;
+	delete pht4;
+	delete pht5;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 1);
@@ -1124,9 +1257,33 @@ TEST(HashTable, AnotherAllocatorCopyAssignmentTest)
 		ASSERT_EQ((*pht3)[test_hashtable_object(i)].key, i);
 	}
 
+	Detail::HashTable<test_hashtable_object, Hash<test_hashtable_object>, Equal<test_hashtable_object>, StdAllocator>* pht4 = new Detail::HashTable<test_hashtable_object, Hash<test_hashtable_object>, Equal<test_hashtable_object>, StdAllocator>();
+
+	ASSERT_EQ(pht4->GetSize(), 0);
+
+	*pht3 = *pht4;
+
+	ASSERT_EQ(pht4->GetSize(), 0);
+	ASSERT_EQ(pht3->GetSize(), 0);
+	ASSERT_TRUE(pht3->GetBegin() == pht3->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = pht3->Insert(test_hashtable_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(pht3->GetSize(), test_size);
+	ASSERT_EQ(pht3->GetBucketQuantity(), pht3->GetCorrectBucketQuantity(pht3->GetLoadFactor(), pht3->GetSize()));
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*pht3)[test_hashtable_object(i)].key, i);
+	}
+
 	delete pht;
 	delete pht2;
 	delete pht3;
+	delete pht4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 3);
@@ -1181,9 +1338,32 @@ TEST(HashTable, AnotherAllocatorMoveAssignmentTest)
 		ASSERT_EQ((*pht3)[test_hashtable_object(i)].key, i);
 	}
 
+	Detail::HashTable<test_hashtable_object, Hash<test_hashtable_object>, Equal<test_hashtable_object>, StdAllocator>* pht4 = new Detail::HashTable<test_hashtable_object, Hash<test_hashtable_object>, Equal<test_hashtable_object>, StdAllocator>();
+
+	ASSERT_EQ(pht4->GetSize(), 0);
+
+	*pht3 = std::move(*pht4);
+
+	ASSERT_EQ(pht3->GetSize(), 0);
+	ASSERT_TRUE(pht3->GetBegin() == pht3->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = pht3->Insert(test_hashtable_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(pht3->GetSize(), test_size);
+	ASSERT_EQ(pht3->GetBucketQuantity(), pht3->GetCorrectBucketQuantity(pht3->GetLoadFactor(), pht3->GetSize()));
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*pht3)[test_hashtable_object(i)].key, i);
+	}
+
 	delete pht;
 	delete pht2;
 	delete pht3;
+	delete pht4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 1);

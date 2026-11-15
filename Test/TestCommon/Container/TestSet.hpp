@@ -686,8 +686,29 @@ TEST(Set, CopyConstructionTest)
 		ASSERT_EQ((*ps2)[test_set_object(i)].key, i);
 	}
 
+	Set<test_set_object>* ps3 = new Set<test_set_object>();
+	Set<test_set_object>* ps4 = new Set<test_set_object>(*ps3);
+
+	ASSERT_EQ(ps3->GetSize(), 0);
+	ASSERT_EQ(ps4->GetSize(), 0);
+	ASSERT_TRUE(ps4->GetBegin() == ps4->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = ps4->Insert(test_set_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(ps4->GetSize(), test_size);
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*ps4)[test_set_object(i)].key, i);
+	}
+
 	delete ps;
 	delete ps2;
+	delete ps3;
+	delete ps4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 2);
@@ -725,8 +746,28 @@ TEST(Set, MoveConstructionTest)
 		ASSERT_EQ((*ps2)[test_set_object(i)].key, i);
 	}
 
+	Set<test_set_object>* ps3 = new Set<test_set_object>();
+	Set<test_set_object>* ps4 = new Set<test_set_object>(std::move(*ps3));
+
+	ASSERT_EQ(ps4->GetSize(), 0);
+	ASSERT_TRUE(ps4->GetBegin() == ps4->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = ps4->Insert(test_set_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(ps4->GetSize(), test_size);
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*ps4)[test_set_object(i)].key, i);
+	}
+
 	delete ps;
 	delete ps2;
+	delete ps3;
+	delete ps4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 1);
@@ -772,8 +813,31 @@ TEST(Set, CopyAssignmentTest)
 		ASSERT_EQ((*ps2)[test_set_object(i)].key, i);
 	}
 
+	Set<test_set_object>* ps3 = new Set<test_set_object>();
+
+	ASSERT_EQ(ps3->GetSize(), 0);
+
+	*ps2 = *ps3;
+
+	ASSERT_EQ(ps3->GetSize(), 0);
+	ASSERT_EQ(ps2->GetSize(), 0);
+	ASSERT_TRUE(ps2->GetBegin() == ps2->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = ps2->Insert(test_set_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(ps2->GetSize(), test_size);
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*ps2)[test_set_object(i)].key, i);
+	}
+
 	delete ps;
 	delete ps2;
+	delete ps3;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 2);
@@ -813,8 +877,30 @@ TEST(Set, MoveAssignmentTest)
 		ASSERT_EQ((*ps2)[test_set_object(i)].key, i);
 	}
 
+	Set<test_set_object>* ps3 = new Set<test_set_object>();
+
+	ASSERT_EQ(ps3->GetSize(), 0);
+
+	*ps2 = std::move(*ps3);
+
+	ASSERT_EQ(ps2->GetSize(), 0);
+	ASSERT_TRUE(ps2->GetBegin() == ps2->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = ps2->Insert(test_set_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(ps2->GetSize(), test_size);
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*ps2)[test_set_object(i)].key, i);
+	}
+
 	delete ps;
 	delete ps2;
+	delete ps3;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 1);
@@ -876,9 +962,30 @@ TEST(Set, AnotherAllocatorCopyConstructionTest)
 		ASSERT_EQ((*ps3)[test_set_object(i)].key, i);
 	}
 
+	Set<test_set_object, Less<test_set_object>, StdAllocator>* ps4 = new Set<test_set_object, Less<test_set_object>, StdAllocator>();
+	Set<test_set_object>* ps5 = new Set<test_set_object>(*ps4);
+
+	ASSERT_EQ(ps4->GetSize(), 0);
+	ASSERT_EQ(ps5->GetSize(), 0);
+	ASSERT_TRUE(ps5->GetBegin() == ps5->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = ps5->Insert(test_set_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(ps5->GetSize(), test_size);
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*ps5)[test_set_object(i)].key, i);
+	}
+
 	delete ps;
 	delete ps2;
 	delete ps3;
+	delete ps4;
+	delete ps5;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 3);
@@ -917,9 +1024,26 @@ TEST(Set, AnotherAllocatorMoveConstructionTest)
 	{
 		ASSERT_EQ((*ps3)[test_set_object(i)].key, i);
 	}
+	Set<test_set_object, Less<test_set_object>, StdAllocator>* ps4 = new Set<test_set_object, Less<test_set_object>, StdAllocator>();
+	Set<test_set_object>* ps5 = new Set<test_set_object>(std::move(*ps4));
+	ASSERT_EQ(ps5->GetSize(), 0);
+	ASSERT_TRUE(ps5->GetBegin() == ps5->GetEnd());
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = ps5->Insert(test_set_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(ps5->GetSize(), test_size);
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*ps5)[test_set_object(i)].key, i);
+	}
 	delete ps;
 	delete ps2;
 	delete ps3;
+	delete ps4;
+	delete ps5;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 1);
@@ -989,9 +1113,32 @@ TEST(Set, AnotherAllocatorCopyAssignmentTest)
 		ASSERT_EQ((*ps3)[test_set_object(i)].key, i);
 	}
 
+	Set<test_set_object, Less<test_set_object>, StdAllocator>* ps4 = new Set<test_set_object, Less<test_set_object>, StdAllocator>();
+
+	ASSERT_EQ(ps4->GetSize(), 0);
+
+	*ps3 = *ps4;
+
+	ASSERT_EQ(ps4->GetSize(), 0);
+	ASSERT_EQ(ps3->GetSize(), 0);
+	ASSERT_TRUE(ps3->GetBegin() == ps3->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = ps3->Insert(test_set_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(ps3->GetSize(), test_size);
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*ps3)[test_set_object(i)].key, i);
+	}
+
 	delete ps;
 	delete ps2;
 	delete ps3;
+	delete ps4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 3);
@@ -1043,9 +1190,31 @@ TEST(Set, AnotherAllocatorMoveAssignmentTest)
 		ASSERT_EQ((*ps3)[test_set_object(i)].key, i);
 	}
 
+	Set<test_set_object, Less<test_set_object>, StdAllocator>* ps4 = new Set<test_set_object, Less<test_set_object>, StdAllocator>();
+
+	ASSERT_EQ(ps4->GetSize(), 0);
+
+	*ps3 = std::move(*ps4);
+
+	ASSERT_EQ(ps3->GetSize(), 0);
+	ASSERT_TRUE(ps3->GetBegin() == ps3->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = ps3->Insert(test_set_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(ps3->GetSize(), test_size);
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*ps3)[test_set_object(i)].key, i);
+	}
+
 	delete ps;
 	delete ps2;
 	delete ps3;
+	delete ps4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 1);

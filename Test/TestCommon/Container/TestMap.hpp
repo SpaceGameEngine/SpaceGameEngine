@@ -753,8 +753,30 @@ TEST(Map, CopyConstructionTest)
 		ASSERT_EQ((*pm2)[test_map_object(i)].val, i);
 	}
 
+	Map<test_map_object, test_map_object>* pm3 = new Map<test_map_object, test_map_object>();
+	Map<test_map_object, test_map_object>* pm4 = new Map<test_map_object, test_map_object>(*pm3);
+
+	ASSERT_EQ(pm3->GetSize(), 0);
+	ASSERT_EQ(pm4->GetSize(), 0);
+	ASSERT_TRUE(pm4->GetBegin() == pm4->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = pm4->Insert(test_map_object(i), test_map_object(i));
+		ASSERT_EQ(iter.m_First->m_First.val, i);
+		ASSERT_EQ(iter.m_First->m_Second.val, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(pm4->GetSize(), test_size);
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*pm4)[test_map_object(i)].val, i);
+	}
+
 	delete pm;
 	delete pm2;
+	delete pm3;
+	delete pm4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(key_pool[i], 2);
@@ -797,8 +819,29 @@ TEST(Map, MoveConstructionTest)
 		ASSERT_EQ((*pm2)[test_map_object(i)].val, i);
 	}
 
+	Map<test_map_object, test_map_object>* pm3 = new Map<test_map_object, test_map_object>();
+	Map<test_map_object, test_map_object>* pm4 = new Map<test_map_object, test_map_object>(std::move(*pm3));
+
+	ASSERT_EQ(pm4->GetSize(), 0);
+	ASSERT_TRUE(pm4->GetBegin() == pm4->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = pm4->Insert(test_map_object(i), test_map_object(i));
+		ASSERT_EQ(iter.m_First->m_First.val, i);
+		ASSERT_EQ(iter.m_First->m_Second.val, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(pm4->GetSize(), test_size);
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*pm4)[test_map_object(i)].val, i);
+	}
+
 	delete pm;
 	delete pm2;
+	delete pm3;
+	delete pm4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(key_pool[i], 1);
@@ -851,8 +894,32 @@ TEST(Map, CopyAssignmentTest)
 		ASSERT_EQ((*pm2)[test_map_object(i)].val, i);
 	}
 
+	Map<test_map_object, test_map_object>* pm3 = new Map<test_map_object, test_map_object>();
+
+	ASSERT_EQ(pm3->GetSize(), 0);
+
+	*pm2 = *pm3;
+
+	ASSERT_EQ(pm3->GetSize(), 0);
+	ASSERT_EQ(pm2->GetSize(), 0);
+	ASSERT_TRUE(pm2->GetBegin() == pm2->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = pm2->Insert(test_map_object(i), test_map_object(i));
+		ASSERT_EQ(iter.m_First->m_First.val, i);
+		ASSERT_EQ(iter.m_First->m_Second.val, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(pm2->GetSize(), test_size);
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*pm2)[test_map_object(i)].val, i);
+	}
+
 	delete pm;
 	delete pm2;
+	delete pm3;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(key_pool[i], 2);
@@ -899,8 +966,31 @@ TEST(Map, MoveAssignmentTest)
 		ASSERT_EQ((*pm2)[test_map_object(i)].val, i);
 	}
 
+	Map<test_map_object, test_map_object>* pm3 = new Map<test_map_object, test_map_object>();
+
+	ASSERT_EQ(pm3->GetSize(), 0);
+
+	*pm2 = std::move(*pm3);
+
+	ASSERT_EQ(pm2->GetSize(), 0);
+	ASSERT_TRUE(pm2->GetBegin() == pm2->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = pm2->Insert(test_map_object(i), test_map_object(i));
+		ASSERT_EQ(iter.m_First->m_First.val, i);
+		ASSERT_EQ(iter.m_First->m_Second.val, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(pm2->GetSize(), test_size);
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*pm2)[test_map_object(i)].val, i);
+	}
+
 	delete pm;
 	delete pm2;
+	delete pm3;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(key_pool[i], 1);
@@ -969,9 +1059,31 @@ TEST(Map, AnotherAllocatorCopyConstructionTest)
 		ASSERT_EQ((*pm3)[test_map_object(i)].val, i);
 	}
 
+	Map<test_map_object, test_map_object, Less<test_map_object>, StdAllocator>* pm4 = new Map<test_map_object, test_map_object, Less<test_map_object>, StdAllocator>();
+	Map<test_map_object, test_map_object>* pm5 = new Map<test_map_object, test_map_object>(*pm4);
+
+	ASSERT_EQ(pm4->GetSize(), 0);
+	ASSERT_EQ(pm5->GetSize(), 0);
+	ASSERT_TRUE(pm5->GetBegin() == pm5->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = pm5->Insert(test_map_object(i), test_map_object(i));
+		ASSERT_EQ(iter.m_First->m_First.val, i);
+		ASSERT_EQ(iter.m_First->m_Second.val, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(pm5->GetSize(), test_size);
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*pm5)[test_map_object(i)].val, i);
+	}
+
 	delete pm;
 	delete pm2;
 	delete pm3;
+	delete pm4;
+	delete pm5;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(key_pool[i], 3);
@@ -1022,9 +1134,30 @@ TEST(Map, AnotherAllocatorMoveConstructionTest)
 		ASSERT_EQ((*pm3)[test_map_object(i)].val, i);
 	}
 
+	Map<test_map_object, test_map_object, Less<test_map_object>, StdAllocator>* pm4 = new Map<test_map_object, test_map_object, Less<test_map_object>, StdAllocator>();
+	Map<test_map_object, test_map_object>* pm5 = new Map<test_map_object, test_map_object>(std::move(*pm4));
+
+	ASSERT_EQ(pm5->GetSize(), 0);
+	ASSERT_TRUE(pm5->GetBegin() == pm5->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = pm5->Insert(test_map_object(i), test_map_object(i));
+		ASSERT_EQ(iter.m_First->m_First.val, i);
+		ASSERT_EQ(iter.m_First->m_Second.val, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(pm5->GetSize(), test_size);
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*pm5)[test_map_object(i)].val, i);
+	}
+
 	delete pm;
 	delete pm2;
 	delete pm3;
+	delete pm4;
+	delete pm5;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(key_pool[i], 3);
@@ -1101,9 +1234,33 @@ TEST(Map, AnotherAllocatorCopyAssignmentTest)
 		ASSERT_EQ((*pm3)[test_map_object(i)].val, i);
 	}
 
+	Map<test_map_object, test_map_object, Less<test_map_object>, StdAllocator>* pm4 = new Map<test_map_object, test_map_object, Less<test_map_object>, StdAllocator>();
+
+	ASSERT_EQ(pm4->GetSize(), 0);
+
+	*pm3 = *pm4;
+
+	ASSERT_EQ(pm4->GetSize(), 0);
+	ASSERT_EQ(pm3->GetSize(), 0);
+	ASSERT_TRUE(pm3->GetBegin() == pm3->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = pm3->Insert(test_map_object(i), test_map_object(i));
+		ASSERT_EQ(iter.m_First->m_First.val, i);
+		ASSERT_EQ(iter.m_First->m_Second.val, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(pm3->GetSize(), test_size);
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*pm3)[test_map_object(i)].val, i);
+	}
+
 	delete pm;
 	delete pm2;
 	delete pm3;
+	delete pm4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(key_pool[i], 3);
@@ -1162,9 +1319,32 @@ TEST(Map, AnotherAllocatorMoveAssignmentTest)
 		ASSERT_EQ((*pm3)[test_map_object(i)].val, i);
 	}
 
+	Map<test_map_object, test_map_object, Less<test_map_object>, StdAllocator>* pm4 = new Map<test_map_object, test_map_object, Less<test_map_object>, StdAllocator>();
+
+	ASSERT_EQ(pm4->GetSize(), 0);
+
+	*pm3 = std::move(*pm4);
+
+	ASSERT_EQ(pm3->GetSize(), 0);
+	ASSERT_TRUE(pm3->GetBegin() == pm3->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = pm3->Insert(test_map_object(i), test_map_object(i));
+		ASSERT_EQ(iter.m_First->m_First.val, i);
+		ASSERT_EQ(iter.m_First->m_Second.val, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(pm3->GetSize(), test_size);
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*pm3)[test_map_object(i)].val, i);
+	}
+
 	delete pm;
 	delete pm2;
 	delete pm3;
+	delete pm4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(key_pool[i], 3);

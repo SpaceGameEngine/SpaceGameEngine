@@ -216,8 +216,33 @@ TEST(Queue, CopyConstructionTest)
 	}
 	ASSERT_EQ(pq->GetSize(), 0);
 
+	Queue<test_queue_object>* pq3 = new Queue<test_queue_object>();
+	ASSERT_EQ(pq3->GetSize(), 0);
+
+	Queue<test_queue_object>* pq4 = new Queue<test_queue_object>(*pq3);
+
+	ASSERT_EQ(pq3->GetSize(), 0);
+	ASSERT_EQ(pq4->GetSize(), 0);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		pq4->Push(test_queue_object(i));
+		ASSERT_EQ(pq4->GetFront().val, 0);
+	}
+	ASSERT_EQ(pq4->GetSize(), test_size);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ASSERT_EQ(pq4->GetFront().val, i);
+		pq4->Pop();
+		ASSERT_EQ(pq4->GetSize(), test_size - 1 - i);
+	}
+	ASSERT_EQ(pq4->GetSize(), 0);
+
 	delete pq;
 	delete pq2;
+	delete pq3;
+	delete pq4;
 	for (int i = 0; i < test_size; ++i)
 	{
 		ASSERT_EQ(val_pool[i], 2);
@@ -253,8 +278,32 @@ TEST(Queue, MoveConstructionTest)
 	}
 	ASSERT_EQ(pq2->GetSize(), 0);
 
+	Queue<test_queue_object>* pq3 = new Queue<test_queue_object>();
+	ASSERT_EQ(pq3->GetSize(), 0);
+
+	Queue<test_queue_object>* pq4 = new Queue<test_queue_object>(std::move(*pq3));
+
+	ASSERT_EQ(pq4->GetSize(), 0);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		pq4->Push(test_queue_object(i));
+		ASSERT_EQ(pq4->GetFront().val, 0);
+	}
+	ASSERT_EQ(pq4->GetSize(), test_size);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ASSERT_EQ(pq4->GetFront().val, i);
+		pq4->Pop();
+		ASSERT_EQ(pq4->GetSize(), test_size - 1 - i);
+	}
+	ASSERT_EQ(pq4->GetSize(), 0);
+
 	delete pq;
 	delete pq2;
+	delete pq3;
+	delete pq4;
 	for (int i = 0; i < test_size; ++i)
 	{
 		ASSERT_EQ(val_pool[i], 1);
@@ -302,8 +351,36 @@ TEST(Queue, CopyAssignmentTest)
 	}
 	ASSERT_EQ(pq->GetSize(), 0);
 
+	for (int i = 0; i < test_size; ++i)
+		pq2->Push(test_queue_object(i));
+	ASSERT_EQ(pq2->GetSize(), test_size);
+
+	Queue<test_queue_object>* pq3 = new Queue<test_queue_object>();
+	ASSERT_EQ(pq3->GetSize(), 0);
+
+	*pq2 = *pq3;
+
+	ASSERT_EQ(pq3->GetSize(), 0);
+	ASSERT_EQ(pq2->GetSize(), 0);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		pq2->Push(test_queue_object(i));
+		ASSERT_EQ(pq2->GetFront().val, 0);
+	}
+	ASSERT_EQ(pq2->GetSize(), test_size);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ASSERT_EQ(pq2->GetFront().val, i);
+		pq2->Pop();
+		ASSERT_EQ(pq2->GetSize(), test_size - 1 - i);
+	}
+	ASSERT_EQ(pq2->GetSize(), 0);
+
 	delete pq;
 	delete pq2;
+	delete pq3;
 	for (int i = 0; i < test_size; ++i)
 	{
 		ASSERT_EQ(val_pool[i], 2);
@@ -343,8 +420,35 @@ TEST(Queue, MoveAssignmentTest)
 	}
 	ASSERT_EQ(pq2->GetSize(), 0);
 
+	for (int i = 0; i < test_size; ++i)
+		pq2->Push(test_queue_object(i));
+	ASSERT_EQ(pq2->GetSize(), test_size);
+
+	Queue<test_queue_object>* pq3 = new Queue<test_queue_object>();
+	ASSERT_EQ(pq3->GetSize(), 0);
+
+	*pq2 = std::move(*pq3);
+
+	ASSERT_EQ(pq2->GetSize(), 0);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		pq2->Push(test_queue_object(i));
+		ASSERT_EQ(pq2->GetFront().val, 0);
+	}
+	ASSERT_EQ(pq2->GetSize(), test_size);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ASSERT_EQ(pq2->GetFront().val, i);
+		pq2->Pop();
+		ASSERT_EQ(pq2->GetSize(), test_size - 1 - i);
+	}
+	ASSERT_EQ(pq2->GetSize(), 0);
+
 	delete pq;
 	delete pq2;
+	delete pq3;
 	for (int i = 0; i < test_size; ++i)
 	{
 		ASSERT_EQ(val_pool[i], 1);
@@ -388,8 +492,33 @@ TEST(Queue, AnotherAllocatorCopyConstructionTest)
 	}
 	ASSERT_EQ(pq->GetSize(), 0);
 
+	Queue<test_queue_object, StdAllocator>* pq3 = new Queue<test_queue_object, StdAllocator>();
+	ASSERT_EQ(pq3->GetSize(), 0);
+
+	Queue<test_queue_object, MemoryManagerAllocator>* pq4 = new Queue<test_queue_object, MemoryManagerAllocator>(*pq3);
+
+	ASSERT_EQ(pq3->GetSize(), 0);
+	ASSERT_EQ(pq4->GetSize(), 0);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		pq4->Push(test_queue_object(i));
+		ASSERT_EQ(pq4->GetFront().val, 0);
+	}
+	ASSERT_EQ(pq4->GetSize(), test_size);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ASSERT_EQ(pq4->GetFront().val, i);
+		pq4->Pop();
+		ASSERT_EQ(pq4->GetSize(), test_size - 1 - i);
+	}
+	ASSERT_EQ(pq4->GetSize(), 0);
+
 	delete pq;
 	delete pq2;
+	delete pq3;
+	delete pq4;
 	for (int i = 0; i < test_size; ++i)
 	{
 		ASSERT_EQ(val_pool[i], 2);
@@ -425,8 +554,32 @@ TEST(Queue, AnotherAllocatorMoveConstructionTest)
 	}
 	ASSERT_EQ(pq2->GetSize(), 0);
 
+	Queue<test_queue_object, StdAllocator>* pq3 = new Queue<test_queue_object, StdAllocator>();
+	ASSERT_EQ(pq3->GetSize(), 0);
+
+	Queue<test_queue_object, MemoryManagerAllocator>* pq4 = new Queue<test_queue_object, MemoryManagerAllocator>(std::move(*pq3));
+
+	ASSERT_EQ(pq4->GetSize(), 0);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		pq4->Push(test_queue_object(i));
+		ASSERT_EQ(pq4->GetFront().val, 0);
+	}
+	ASSERT_EQ(pq4->GetSize(), test_size);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ASSERT_EQ(pq4->GetFront().val, i);
+		pq4->Pop();
+		ASSERT_EQ(pq4->GetSize(), test_size - 1 - i);
+	}
+	ASSERT_EQ(pq4->GetSize(), 0);
+
 	delete pq;
 	delete pq2;
+	delete pq3;
+	delete pq4;
 	for (int i = 0; i < test_size; ++i)
 	{
 		ASSERT_EQ(val_pool[i], 1);
@@ -474,8 +627,36 @@ TEST(Queue, AnotherAllocatorCopyAssignmentTest)
 	}
 	ASSERT_EQ(pq->GetSize(), 0);
 
+	for (int i = 0; i < test_size; ++i)
+		pq2->Push(test_queue_object(i));
+	ASSERT_EQ(pq2->GetSize(), test_size);
+
+	Queue<test_queue_object, StdAllocator>* pq3 = new Queue<test_queue_object, StdAllocator>();
+	ASSERT_EQ(pq3->GetSize(), 0);
+
+	*pq2 = *pq3;
+
+	ASSERT_EQ(pq3->GetSize(), 0);
+	ASSERT_EQ(pq2->GetSize(), 0);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		pq2->Push(test_queue_object(i));
+		ASSERT_EQ(pq2->GetFront().val, 0);
+	}
+	ASSERT_EQ(pq2->GetSize(), test_size);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ASSERT_EQ(pq2->GetFront().val, i);
+		pq2->Pop();
+		ASSERT_EQ(pq2->GetSize(), test_size - 1 - i);
+	}
+	ASSERT_EQ(pq2->GetSize(), 0);
+
 	delete pq;
 	delete pq2;
+	delete pq3;
 	for (int i = 0; i < test_size; ++i)
 	{
 		ASSERT_EQ(val_pool[i], 2);
@@ -515,8 +696,35 @@ TEST(Queue, AnotherAllocatorMoveAssignmentTest)
 	}
 	ASSERT_EQ(pq2->GetSize(), 0);
 
+	for (int i = 0; i < test_size; ++i)
+		pq2->Push(test_queue_object(i));
+	ASSERT_EQ(pq2->GetSize(), test_size);
+
+	Queue<test_queue_object, StdAllocator>* pq3 = new Queue<test_queue_object, StdAllocator>();
+	ASSERT_EQ(pq3->GetSize(), 0);
+
+	*pq2 = std::move(*pq3);
+
+	ASSERT_EQ(pq2->GetSize(), 0);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		pq2->Push(test_queue_object(i));
+		ASSERT_EQ(pq2->GetFront().val, 0);
+	}
+	ASSERT_EQ(pq2->GetSize(), test_size);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ASSERT_EQ(pq2->GetFront().val, i);
+		pq2->Pop();
+		ASSERT_EQ(pq2->GetSize(), test_size - 1 - i);
+	}
+	ASSERT_EQ(pq2->GetSize(), 0);
+
 	delete pq;
 	delete pq2;
+	delete pq3;
 	for (int i = 0; i < test_size; ++i)
 	{
 		ASSERT_EQ(val_pool[i], 1);

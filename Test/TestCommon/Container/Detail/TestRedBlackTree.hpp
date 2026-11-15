@@ -686,8 +686,29 @@ TEST(RedBlackTree, CopyConstructionTest)
 		ASSERT_EQ((*prbt2)[test_rbtree_object(i)].key, i);
 	}
 
+	Detail::RedBlackTree<test_rbtree_object>* prbt3 = new Detail::RedBlackTree<test_rbtree_object>();
+	Detail::RedBlackTree<test_rbtree_object>* prbt4 = new Detail::RedBlackTree<test_rbtree_object>(*prbt3);
+
+	ASSERT_EQ(prbt3->GetSize(), 0);
+	ASSERT_EQ(prbt4->GetSize(), 0);
+	ASSERT_TRUE(prbt4->GetBegin() == prbt4->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = prbt4->Insert(test_rbtree_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(prbt4->GetSize(), test_size);
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*prbt4)[test_rbtree_object(i)].key, i);
+	}
+
 	delete prbt;
 	delete prbt2;
+	delete prbt3;
+	delete prbt4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 2);
@@ -725,8 +746,28 @@ TEST(RedBlackTree, MoveConstructionTest)
 		ASSERT_EQ((*prbt2)[test_rbtree_object(i)].key, i);
 	}
 
+	Detail::RedBlackTree<test_rbtree_object>* prbt3 = new Detail::RedBlackTree<test_rbtree_object>();
+	Detail::RedBlackTree<test_rbtree_object>* prbt4 = new Detail::RedBlackTree<test_rbtree_object>(std::move(*prbt3));
+
+	ASSERT_EQ(prbt4->GetSize(), 0);
+	ASSERT_TRUE(prbt4->GetBegin() == prbt4->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = prbt4->Insert(test_rbtree_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(prbt4->GetSize(), test_size);
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*prbt4)[test_rbtree_object(i)].key, i);
+	}
+
 	delete prbt;
 	delete prbt2;
+	delete prbt3;
+	delete prbt4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 1);
@@ -772,8 +813,31 @@ TEST(RedBlackTree, CopyAssignmentTest)
 		ASSERT_EQ((*prbt2)[test_rbtree_object(i)].key, i);
 	}
 
+	Detail::RedBlackTree<test_rbtree_object>* prbt3 = new Detail::RedBlackTree<test_rbtree_object>();
+
+	ASSERT_EQ(prbt3->GetSize(), 0);
+
+	*prbt2 = *prbt3;
+
+	ASSERT_EQ(prbt3->GetSize(), 0);
+	ASSERT_EQ(prbt2->GetSize(), 0);
+	ASSERT_TRUE(prbt2->GetBegin() == prbt2->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = prbt2->Insert(test_rbtree_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(prbt2->GetSize(), test_size);
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*prbt2)[test_rbtree_object(i)].key, i);
+	}
+
 	delete prbt;
 	delete prbt2;
+	delete prbt3;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 2);
@@ -813,8 +877,30 @@ TEST(RedBlackTree, MoveAssignmentTest)
 		ASSERT_EQ((*prbt2)[test_rbtree_object(i)].key, i);
 	}
 
+	Detail::RedBlackTree<test_rbtree_object>* prbt3 = new Detail::RedBlackTree<test_rbtree_object>();
+
+	ASSERT_EQ(prbt3->GetSize(), 0);
+
+	*prbt2 = std::move(*prbt3);
+
+	ASSERT_EQ(prbt2->GetSize(), 0);
+	ASSERT_TRUE(prbt2->GetBegin() == prbt2->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = prbt2->Insert(test_rbtree_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(prbt2->GetSize(), test_size);
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*prbt2)[test_rbtree_object(i)].key, i);
+	}
+
 	delete prbt;
 	delete prbt2;
+	delete prbt3;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 1);
@@ -876,9 +962,30 @@ TEST(RedBlackTree, AnotherAllocatorCopyConstructionTest)
 		ASSERT_EQ((*prbt3)[test_rbtree_object(i)].key, i);
 	}
 
+	Detail::RedBlackTree<test_rbtree_object, Less<test_rbtree_object>, Equal<test_rbtree_object>, StdAllocator>* prbt4 = new Detail::RedBlackTree<test_rbtree_object, Less<test_rbtree_object>, Equal<test_rbtree_object>, StdAllocator>();
+	Detail::RedBlackTree<test_rbtree_object>* prbt5 = new Detail::RedBlackTree<test_rbtree_object>(*prbt4);
+
+	ASSERT_EQ(prbt4->GetSize(), 0);
+	ASSERT_EQ(prbt5->GetSize(), 0);
+	ASSERT_TRUE(prbt5->GetBegin() == prbt5->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = prbt5->Insert(test_rbtree_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(prbt5->GetSize(), test_size);
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*prbt5)[test_rbtree_object(i)].key, i);
+	}
+
 	delete prbt;
 	delete prbt2;
 	delete prbt3;
+	delete prbt4;
+	delete prbt5;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 3);
@@ -922,9 +1029,29 @@ TEST(RedBlackTree, AnotherAllocatorMoveConstructionTest)
 		ASSERT_EQ((*prbt3)[test_rbtree_object(i)].key, i);
 	}
 
+	Detail::RedBlackTree<test_rbtree_object, Less<test_rbtree_object>, Equal<test_rbtree_object>, StdAllocator>* prbt4 = new Detail::RedBlackTree<test_rbtree_object, Less<test_rbtree_object>, Equal<test_rbtree_object>, StdAllocator>();
+	Detail::RedBlackTree<test_rbtree_object>* prbt5 = new Detail::RedBlackTree<test_rbtree_object>(std::move(*prbt4));
+
+	ASSERT_EQ(prbt5->GetSize(), 0);
+	ASSERT_TRUE(prbt5->GetBegin() == prbt5->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = prbt5->Insert(test_rbtree_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(prbt5->GetSize(), test_size);
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*prbt5)[test_rbtree_object(i)].key, i);
+	}
+
 	delete prbt;
 	delete prbt2;
 	delete prbt3;
+	delete prbt4;
+	delete prbt5;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 1);
@@ -994,9 +1121,32 @@ TEST(RedBlackTree, AnotherAllocatorCopyAssignmentTest)
 		ASSERT_EQ((*prbt3)[test_rbtree_object(i)].key, i);
 	}
 
+	Detail::RedBlackTree<test_rbtree_object, Less<test_rbtree_object>, Equal<test_rbtree_object>, StdAllocator>* prbt4 = new Detail::RedBlackTree<test_rbtree_object, Less<test_rbtree_object>, Equal<test_rbtree_object>, StdAllocator>();
+
+	ASSERT_EQ(prbt4->GetSize(), 0);
+
+	*prbt3 = *prbt4;
+
+	ASSERT_EQ(prbt4->GetSize(), 0);
+	ASSERT_EQ(prbt3->GetSize(), 0);
+	ASSERT_TRUE(prbt3->GetBegin() == prbt3->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = prbt3->Insert(test_rbtree_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(prbt3->GetSize(), test_size);
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*prbt3)[test_rbtree_object(i)].key, i);
+	}
+
 	delete prbt;
 	delete prbt2;
 	delete prbt3;
+	delete prbt4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 3);
@@ -1048,9 +1198,31 @@ TEST(RedBlackTree, AnotherAllocatorMoveAssignmentTest)
 		ASSERT_EQ((*prbt3)[test_rbtree_object(i)].key, i);
 	}
 
+	Detail::RedBlackTree<test_rbtree_object, Less<test_rbtree_object>, Equal<test_rbtree_object>, StdAllocator>* prbt4 = new Detail::RedBlackTree<test_rbtree_object, Less<test_rbtree_object>, Equal<test_rbtree_object>, StdAllocator>();
+
+	ASSERT_EQ(prbt4->GetSize(), 0);
+
+	*prbt3 = std::move(*prbt4);
+
+	ASSERT_EQ(prbt3->GetSize(), 0);
+	ASSERT_TRUE(prbt3->GetBegin() == prbt3->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		auto iter = prbt3->Insert(test_rbtree_object(i));
+		ASSERT_EQ(iter.m_First->key, i);
+		ASSERT_TRUE(iter.m_Second);
+	}
+	ASSERT_EQ(prbt3->GetSize(), test_size);
+	for (int i = test_size - 1; i >= 0; i--)
+	{
+		ASSERT_EQ((*prbt3)[test_rbtree_object(i)].key, i);
+	}
+
 	delete prbt;
 	delete prbt2;
 	delete prbt3;
+	delete prbt4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 1);

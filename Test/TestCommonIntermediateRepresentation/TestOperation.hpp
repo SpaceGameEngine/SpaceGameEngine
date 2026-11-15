@@ -347,19 +347,41 @@ TEST(Operation, MoveConstructionTest)
 	const ResultValue* presult = &op1.GetResult(0);
 	ASSERT_EQ(pargument->GetBelongedOperation(), &op1);
 	ASSERT_EQ(presult->GetBelongedOperation(), &op1);
+	ASSERT_EQ(&op1.GetOperationType(), &operation_type);
+	ASSERT_EQ(op1.GetArgumentSize(), 1);
+	ASSERT_EQ(op1.GetResultSize(), 1);
+	ASSERT_EQ(DynamicCast<const IntegerValue>(*pargument)->GetValue(), 1);
+	ASSERT_EQ(&presult->GetType(), &type);
+	const Attribute* pflag1 = op1.GetAttributes().QueryAttribute(SGE_STR("flag"));
+	ASSERT_NE(pflag1, nullptr);
+	ASSERT_TRUE(DynamicCast<const BooleanAttribute>(*pflag1)->GetValue());
+	ASSERT_EQ(op1.GetBelongedBlock(), nullptr);
+	ASSERT_TRUE(op1.Verify());
 
 	Operation op2(std::move(op1));
 	ASSERT_EQ(&op2.GetOperationType(), &operation_type);
-	const Attribute* pflag = op2.GetAttributes().QueryAttribute(SGE_STR("flag"));
-	ASSERT_NE(pflag, nullptr);
-	ASSERT_TRUE(DynamicCast<const BooleanAttribute>(*pflag)->GetValue());
 	ASSERT_EQ(op2.GetArgumentSize(), 1);
 	ASSERT_EQ(op2.GetResultSize(), 1);
 	ASSERT_EQ(&op2.GetArgument(0), pargument);
 	ASSERT_EQ(&op2.GetResult(0), presult);
 	ASSERT_EQ(op2.GetArgument(0).GetBelongedOperation(), &op2);
 	ASSERT_EQ(op2.GetResult(0).GetBelongedOperation(), &op2);
+	const Attribute* pflag = op2.GetAttributes().QueryAttribute(SGE_STR("flag"));
+	ASSERT_NE(pflag, nullptr);
+	ASSERT_TRUE(DynamicCast<const BooleanAttribute>(*pflag)->GetValue());
+	ASSERT_EQ(op2.GetBelongedBlock(), nullptr);
 	ASSERT_TRUE(op2.Verify());
+
+	// test belonged block after move construction
+	List<Operation> operations;
+	operations.EmplaceBack(OperationBuilder(operation_type).Build());
+	BlockValue block(std::move(operations));
+	Operation& block_op = const_cast<Operation&>(*block.GetOperations().GetConstBegin());
+	ASSERT_EQ(block_op.GetBelongedBlock(), &block);
+
+	Operation op3(std::move(block_op));
+	ASSERT_EQ(&op3.GetOperationType(), &operation_type);
+	ASSERT_EQ(op3.GetBelongedBlock(), &block);
 }
 
 TEST(Operation, MoveAssignmentTest)
@@ -374,17 +396,41 @@ TEST(Operation, MoveAssignmentTest)
 	Operation op1 = OperationBuilder(operation_type).AddArgument<IntegerValue>(1).AddResult(type).AddAttribute<BooleanAttribute>(SGE_STR("flag"), true).Build();
 	const Value* pargument = &op1.GetArgument(0);
 	const ResultValue* presult = &op1.GetResult(0);
+	ASSERT_EQ(&op1.GetOperationType(), &operation_type);
+	ASSERT_EQ(op1.GetArgumentSize(), 1);
+	ASSERT_EQ(op1.GetResultSize(), 1);
+	ASSERT_EQ(DynamicCast<const IntegerValue>(*pargument)->GetValue(), 1);
+	ASSERT_EQ(&presult->GetType(), &type);
+	ASSERT_EQ(pargument->GetBelongedOperation(), &op1);
+	ASSERT_EQ(presult->GetBelongedOperation(), &op1);
+	const Attribute* pflag1 = op1.GetAttributes().QueryAttribute(SGE_STR("flag"));
+	ASSERT_NE(pflag1, nullptr);
+	ASSERT_TRUE(DynamicCast<const BooleanAttribute>(*pflag1)->GetValue());
+	ASSERT_EQ(op1.GetAttributes().QueryAttribute(SGE_STR("int")), nullptr);
+	ASSERT_EQ(op1.GetBelongedBlock(), nullptr);
+	ASSERT_TRUE(op1.Verify());
 
 	Operation op2 = OperationBuilder(operation_type2).AddArgument<BooleanValue>(true).AddArgument<IntegerValue>(2).AddResult(type).AddResult(type).AddAttribute<IntegerAttribute>(SGE_STR("int"), 1).Build();
+	ASSERT_EQ(&op2.GetOperationType(), &operation_type2);
 	ASSERT_EQ(op2.GetArgumentSize(), 2);
 	ASSERT_EQ(op2.GetResultSize(), 2);
+	ASSERT_TRUE(DynamicCast<const BooleanValue>(op2.GetArgument(0))->GetValue());
+	ASSERT_EQ(DynamicCast<const IntegerValue>(op2.GetArgument(1))->GetValue(), 2);
+	ASSERT_EQ(&op2.GetResult(0).GetType(), &type);
+	ASSERT_EQ(&op2.GetResult(1).GetType(), &type);
+	ASSERT_EQ(op2.GetArgument(0).GetBelongedOperation(), &op2);
+	ASSERT_EQ(op2.GetArgument(1).GetBelongedOperation(), &op2);
+	ASSERT_EQ(op2.GetResult(0).GetBelongedOperation(), &op2);
+	ASSERT_EQ(op2.GetResult(1).GetBelongedOperation(), &op2);
+	const Attribute* pint2 = op2.GetAttributes().QueryAttribute(SGE_STR("int"));
+	ASSERT_NE(pint2, nullptr);
+	ASSERT_EQ(DynamicCast<const IntegerAttribute>(*pint2)->GetValue(), 1);
+	ASSERT_EQ(op2.GetAttributes().QueryAttribute(SGE_STR("flag")), nullptr);
+	ASSERT_EQ(op2.GetBelongedBlock(), nullptr);
+	ASSERT_FALSE(op2.Verify());
 
 	op2 = std::move(op1);
 	ASSERT_EQ(&op2.GetOperationType(), &operation_type);
-	ASSERT_EQ(op2.GetAttributes().QueryAttribute(SGE_STR("int")), nullptr);
-	const Attribute* pflag = op2.GetAttributes().QueryAttribute(SGE_STR("flag"));
-	ASSERT_NE(pflag, nullptr);
-	ASSERT_TRUE(DynamicCast<const BooleanAttribute>(*pflag)->GetValue());
 	ASSERT_EQ(op2.GetArgumentSize(), 1);
 	ASSERT_EQ(op2.GetResultSize(), 1);
 	ASSERT_EQ(&op2.GetArgument(0), pargument);
@@ -392,7 +438,23 @@ TEST(Operation, MoveAssignmentTest)
 	ASSERT_EQ(DynamicCast<const IntegerValue>(op2.GetArgument(0))->GetValue(), 1);
 	ASSERT_EQ(op2.GetArgument(0).GetBelongedOperation(), &op2);
 	ASSERT_EQ(op2.GetResult(0).GetBelongedOperation(), &op2);
+	ASSERT_EQ(op2.GetAttributes().QueryAttribute(SGE_STR("int")), nullptr);
+	const Attribute* pflag = op2.GetAttributes().QueryAttribute(SGE_STR("flag"));
+	ASSERT_NE(pflag, nullptr);
+	ASSERT_TRUE(DynamicCast<const BooleanAttribute>(*pflag)->GetValue());
+	ASSERT_EQ(op2.GetBelongedBlock(), nullptr);
 	ASSERT_TRUE(op2.Verify());
+
+	// test belonged block after move assignment
+	List<Operation> operations;
+	operations.EmplaceBack(OperationBuilder(operation_type).Build());
+	BlockValue block(std::move(operations));
+	Operation& block_op = const_cast<Operation&>(*block.GetOperations().GetConstBegin());
+	ASSERT_EQ(block_op.GetBelongedBlock(), &block);
+
+	op2 = std::move(block_op);
+	ASSERT_EQ(&op2.GetOperationType(), &operation_type);
+	ASSERT_EQ(op2.GetBelongedBlock(), &block);
 }
 
 TEST(Operation, GetOperationTypeTest)
@@ -406,6 +468,23 @@ TEST(Operation, GetOperationTypeTest)
 	Operation op2 = OperationBuilder(operation_type2).Build();
 	ASSERT_EQ(&op1.GetOperationType(), &operation_type1);
 	ASSERT_EQ(&op2.GetOperationType(), &operation_type2);
+}
+
+TEST(Operation, GetBelongedBlockTest)
+{
+	Context context;
+	Dialect& dialect = context.AddDialect<DialectForTestOperation>();
+	OperationType& operation_type = dialect.GetOperationType<OperationType1ForTestOperationType>();
+
+	Operation op = OperationBuilder(operation_type).Build();
+	ASSERT_EQ(op.GetBelongedBlock(), nullptr);
+
+	List<Operation> operations;
+	operations.EmplaceBack(OperationBuilder(operation_type).AddArgument<IntegerValue>(1).Build());
+	operations.EmplaceBack(OperationBuilder(operation_type).Build());
+	BlockValue block(std::move(operations));
+	for (auto iter = block.GetOperations().GetConstBegin(); iter != block.GetOperations().GetConstEnd(); ++iter)
+		ASSERT_EQ(iter->GetBelongedBlock(), &block);
 }
 
 TEST(Operation, GetArgumentTest)

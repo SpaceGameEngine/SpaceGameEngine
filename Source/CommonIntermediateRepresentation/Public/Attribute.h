@@ -156,9 +156,9 @@ namespace SpaceGameEngine::CommonIntermediateRepresentation
 		DictionaryAttribute() = default;
 		virtual ~DictionaryAttribute();
 		DictionaryAttribute(const DictionaryAttribute& other);
-		DictionaryAttribute(DictionaryAttribute&& other) = default;
+		DictionaryAttribute(DictionaryAttribute&& other);
 		DictionaryAttribute& operator=(const DictionaryAttribute& other);
-		DictionaryAttribute& operator=(DictionaryAttribute&& other) = default;
+		DictionaryAttribute& operator=(DictionaryAttribute&& other);
 
 		template<typename T, typename... Args>
 			requires std::derived_from<T, Attribute>

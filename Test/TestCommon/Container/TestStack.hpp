@@ -216,8 +216,33 @@ TEST(Stack, CopyConstructionTest)
 	}
 	ASSERT_EQ(ps->GetSize(), 0);
 
+	Stack<test_stack_object>* ps3 = new Stack<test_stack_object>();
+	ASSERT_EQ(ps3->GetSize(), 0);
+
+	Stack<test_stack_object>* ps4 = new Stack<test_stack_object>(*ps3);
+
+	ASSERT_EQ(ps3->GetSize(), 0);
+	ASSERT_EQ(ps4->GetSize(), 0);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ps4->Push(test_stack_object(i));
+		ASSERT_EQ(ps4->GetTop().val, i);
+	}
+	ASSERT_EQ(ps4->GetSize(), test_size);
+
+	for (int i = test_size - 1; i >= 0; --i)
+	{
+		ASSERT_EQ(ps4->GetTop().val, i);
+		ps4->Pop();
+		ASSERT_EQ(ps4->GetSize(), i);
+	}
+	ASSERT_EQ(ps4->GetSize(), 0);
+
 	delete ps;
 	delete ps2;
+	delete ps3;
+	delete ps4;
 	for (int i = 0; i < test_size; ++i)
 	{
 		ASSERT_EQ(val_pool[i], 2);
@@ -253,8 +278,32 @@ TEST(Stack, MoveConstructionTest)
 	}
 	ASSERT_EQ(ps2->GetSize(), 0);
 
+	Stack<test_stack_object>* ps3 = new Stack<test_stack_object>();
+	ASSERT_EQ(ps3->GetSize(), 0);
+
+	Stack<test_stack_object>* ps4 = new Stack<test_stack_object>(std::move(*ps3));
+
+	ASSERT_EQ(ps4->GetSize(), 0);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ps4->Push(test_stack_object(i));
+		ASSERT_EQ(ps4->GetTop().val, i);
+	}
+	ASSERT_EQ(ps4->GetSize(), test_size);
+
+	for (int i = test_size - 1; i >= 0; --i)
+	{
+		ASSERT_EQ(ps4->GetTop().val, i);
+		ps4->Pop();
+		ASSERT_EQ(ps4->GetSize(), i);
+	}
+	ASSERT_EQ(ps4->GetSize(), 0);
+
 	delete ps;
 	delete ps2;
+	delete ps3;
+	delete ps4;
 	for (int i = 0; i < test_size; ++i)
 	{
 		ASSERT_EQ(val_pool[i], 1);
@@ -302,8 +351,36 @@ TEST(Stack, CopyAssignmentTest)
 	}
 	ASSERT_EQ(ps->GetSize(), 0);
 
+	for (int i = 0; i < test_size; ++i)
+		ps2->Push(test_stack_object(i));
+	ASSERT_EQ(ps2->GetSize(), test_size);
+
+	Stack<test_stack_object>* ps3 = new Stack<test_stack_object>();
+	ASSERT_EQ(ps3->GetSize(), 0);
+
+	*ps2 = *ps3;
+
+	ASSERT_EQ(ps3->GetSize(), 0);
+	ASSERT_EQ(ps2->GetSize(), 0);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ps2->Push(test_stack_object(i));
+		ASSERT_EQ(ps2->GetTop().val, i);
+	}
+	ASSERT_EQ(ps2->GetSize(), test_size);
+
+	for (int i = test_size - 1; i >= 0; --i)
+	{
+		ASSERT_EQ(ps2->GetTop().val, i);
+		ps2->Pop();
+		ASSERT_EQ(ps2->GetSize(), i);
+	}
+	ASSERT_EQ(ps2->GetSize(), 0);
+
 	delete ps;
 	delete ps2;
+	delete ps3;
 	for (int i = 0; i < test_size; ++i)
 	{
 		ASSERT_EQ(val_pool[i], 2);
@@ -343,8 +420,35 @@ TEST(Stack, MoveAssignmentTest)
 	}
 	ASSERT_EQ(ps2->GetSize(), 0);
 
+	for (int i = 0; i < test_size; ++i)
+		ps2->Push(test_stack_object(i));
+	ASSERT_EQ(ps2->GetSize(), test_size);
+
+	Stack<test_stack_object>* ps3 = new Stack<test_stack_object>();
+	ASSERT_EQ(ps3->GetSize(), 0);
+
+	*ps2 = std::move(*ps3);
+
+	ASSERT_EQ(ps2->GetSize(), 0);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ps2->Push(test_stack_object(i));
+		ASSERT_EQ(ps2->GetTop().val, i);
+	}
+	ASSERT_EQ(ps2->GetSize(), test_size);
+
+	for (int i = test_size - 1; i >= 0; --i)
+	{
+		ASSERT_EQ(ps2->GetTop().val, i);
+		ps2->Pop();
+		ASSERT_EQ(ps2->GetSize(), i);
+	}
+	ASSERT_EQ(ps2->GetSize(), 0);
+
 	delete ps;
 	delete ps2;
+	delete ps3;
 	for (int i = 0; i < test_size; ++i)
 	{
 		ASSERT_EQ(val_pool[i], 1);
@@ -388,8 +492,33 @@ TEST(Stack, AnotherAllocatorCopyConstructionTest)
 	}
 	ASSERT_EQ(ps->GetSize(), 0);
 
+	Stack<test_stack_object, StdAllocator>* ps3 = new Stack<test_stack_object, StdAllocator>();
+	ASSERT_EQ(ps3->GetSize(), 0);
+
+	Stack<test_stack_object, MemoryManagerAllocator>* ps4 = new Stack<test_stack_object, MemoryManagerAllocator>(*ps3);
+
+	ASSERT_EQ(ps3->GetSize(), 0);
+	ASSERT_EQ(ps4->GetSize(), 0);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ps4->Push(test_stack_object(i));
+		ASSERT_EQ(ps4->GetTop().val, i);
+	}
+	ASSERT_EQ(ps4->GetSize(), test_size);
+
+	for (int i = test_size - 1; i >= 0; --i)
+	{
+		ASSERT_EQ(ps4->GetTop().val, i);
+		ps4->Pop();
+		ASSERT_EQ(ps4->GetSize(), i);
+	}
+	ASSERT_EQ(ps4->GetSize(), 0);
+
 	delete ps;
 	delete ps2;
+	delete ps3;
+	delete ps4;
 	for (int i = 0; i < test_size; ++i)
 	{
 		ASSERT_EQ(val_pool[i], 2);
@@ -425,8 +554,32 @@ TEST(Stack, AnotherAllocatorMoveConstructionTest)
 	}
 	ASSERT_EQ(ps2->GetSize(), 0);
 
+	Stack<test_stack_object, StdAllocator>* ps3 = new Stack<test_stack_object, StdAllocator>();
+	ASSERT_EQ(ps3->GetSize(), 0);
+
+	Stack<test_stack_object, MemoryManagerAllocator>* ps4 = new Stack<test_stack_object, MemoryManagerAllocator>(std::move(*ps3));
+
+	ASSERT_EQ(ps4->GetSize(), 0);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ps4->Push(test_stack_object(i));
+		ASSERT_EQ(ps4->GetTop().val, i);
+	}
+	ASSERT_EQ(ps4->GetSize(), test_size);
+
+	for (int i = test_size - 1; i >= 0; --i)
+	{
+		ASSERT_EQ(ps4->GetTop().val, i);
+		ps4->Pop();
+		ASSERT_EQ(ps4->GetSize(), i);
+	}
+	ASSERT_EQ(ps4->GetSize(), 0);
+
 	delete ps;
 	delete ps2;
+	delete ps3;
+	delete ps4;
 	for (int i = 0; i < test_size; ++i)
 	{
 		ASSERT_EQ(val_pool[i], 1);
@@ -474,8 +627,36 @@ TEST(Stack, AnotherAllocatorCopyAssignmentTest)
 	}
 	ASSERT_EQ(ps->GetSize(), 0);
 
+	for (int i = 0; i < test_size; ++i)
+		ps2->Push(test_stack_object(i));
+	ASSERT_EQ(ps2->GetSize(), test_size);
+
+	Stack<test_stack_object, StdAllocator>* ps3 = new Stack<test_stack_object, StdAllocator>();
+	ASSERT_EQ(ps3->GetSize(), 0);
+
+	*ps2 = *ps3;
+
+	ASSERT_EQ(ps3->GetSize(), 0);
+	ASSERT_EQ(ps2->GetSize(), 0);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ps2->Push(test_stack_object(i));
+		ASSERT_EQ(ps2->GetTop().val, i);
+	}
+	ASSERT_EQ(ps2->GetSize(), test_size);
+
+	for (int i = test_size - 1; i >= 0; --i)
+	{
+		ASSERT_EQ(ps2->GetTop().val, i);
+		ps2->Pop();
+		ASSERT_EQ(ps2->GetSize(), i);
+	}
+	ASSERT_EQ(ps2->GetSize(), 0);
+
 	delete ps;
 	delete ps2;
+	delete ps3;
 	for (int i = 0; i < test_size; ++i)
 	{
 		ASSERT_EQ(val_pool[i], 2);
@@ -515,8 +696,35 @@ TEST(Stack, AnotherAllocatorMoveAssignmentTest)
 	}
 	ASSERT_EQ(ps2->GetSize(), 0);
 
+	for (int i = 0; i < test_size; ++i)
+		ps2->Push(test_stack_object(i));
+	ASSERT_EQ(ps2->GetSize(), test_size);
+
+	Stack<test_stack_object, StdAllocator>* ps3 = new Stack<test_stack_object, StdAllocator>();
+	ASSERT_EQ(ps3->GetSize(), 0);
+
+	*ps2 = std::move(*ps3);
+
+	ASSERT_EQ(ps2->GetSize(), 0);
+
+	for (int i = 0; i < test_size; ++i)
+	{
+		ps2->Push(test_stack_object(i));
+		ASSERT_EQ(ps2->GetTop().val, i);
+	}
+	ASSERT_EQ(ps2->GetSize(), test_size);
+
+	for (int i = test_size - 1; i >= 0; --i)
+	{
+		ASSERT_EQ(ps2->GetTop().val, i);
+		ps2->Pop();
+		ASSERT_EQ(ps2->GetSize(), i);
+	}
+	ASSERT_EQ(ps2->GetSize(), 0);
+
 	delete ps;
 	delete ps2;
+	delete ps3;
 	for (int i = 0; i < test_size; ++i)
 	{
 		ASSERT_EQ(val_pool[i], 1);

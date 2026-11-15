@@ -134,6 +134,8 @@ namespace SpaceGameEngine
 					m_pRoot->m_pParent = &m_NilNode;
 					CopyNode<Allocator>(m_pRoot, t.m_pRoot, &(t.m_NilNode));
 				}
+				else
+					m_pRoot = &m_NilNode;
 				return *this;
 			}
 
@@ -150,6 +152,8 @@ namespace SpaceGameEngine
 					t.m_pRoot = &(t.m_NilNode);
 					t.m_Size = 0;
 				}
+				else
+					m_pRoot = &m_NilNode;
 				return *this;
 			}
 
@@ -190,6 +194,8 @@ namespace SpaceGameEngine
 					m_pRoot->m_pParent = &m_NilNode;
 					CopyNode<OtherAllocator>(m_pRoot, t.m_pRoot, &(t.m_NilNode));
 				}
+				else
+					m_pRoot = &m_NilNode;
 				return *this;
 			}
 
@@ -204,6 +210,8 @@ namespace SpaceGameEngine
 					m_pRoot->m_pParent = &m_NilNode;
 					MoveNode<OtherAllocator>(m_pRoot, t.m_pRoot, &(t.m_NilNode));
 				}
+				else
+					m_pRoot = &m_NilNode;
 				return *this;
 			}
 

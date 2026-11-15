@@ -181,6 +181,27 @@ TEST(LockFreeSCSPFixedSizeByteRingBuffer, CopyConstructionTest)
 		ASSERT_EQ(*(UInt32*)ptr, test_data);
 		ASSERT_EQ(size, sizeof(test_data));
 	});
+
+	LockFreeSCSPFixedSizeByteRingBuffer<32> buffer3;
+	ASSERT_EQ(buffer3.GetSize(), 0);
+	ASSERT_EQ(buffer3.GetFreeSize(), 32);
+
+	LockFreeSCSPFixedSizeByteRingBuffer<32> buffer4(buffer3);
+
+	ASSERT_EQ(buffer3.GetSize(), 0);
+	ASSERT_EQ(buffer3.GetFreeSize(), 32);
+	ASSERT_EQ(buffer4.GetSize(), 0);
+	ASSERT_EQ(buffer4.GetFreeSize(), 32);
+	ASSERT_TRUE(buffer4.TryPush(&test_data, sizeof(test_data)));
+	ASSERT_EQ(buffer4.GetSize(), sizeof(test_data));
+	ASSERT_EQ(buffer4.GetFreeSize(), 32 - sizeof(test_data));
+	ASSERT_EQ(buffer4.Pop(sizeof(test_data), [test_data](void* ptr, SizeType size) {
+		ASSERT_EQ(*(UInt32*)ptr, test_data);
+		ASSERT_EQ(size, sizeof(test_data));
+	}),
+			  sizeof(test_data));
+	ASSERT_EQ(buffer4.GetSize(), 0);
+	ASSERT_EQ(buffer4.GetFreeSize(), 32);
 }
 
 TEST(LockFreeSCSPFixedSizeByteRingBuffer, MoveConstructionTest)
@@ -204,6 +225,25 @@ TEST(LockFreeSCSPFixedSizeByteRingBuffer, MoveConstructionTest)
 		ASSERT_EQ(*(UInt32*)ptr, test_data);
 		ASSERT_EQ(size, sizeof(test_data));
 	});
+
+	LockFreeSCSPFixedSizeByteRingBuffer<32> buffer3;
+	ASSERT_EQ(buffer3.GetSize(), 0);
+	ASSERT_EQ(buffer3.GetFreeSize(), 32);
+
+	LockFreeSCSPFixedSizeByteRingBuffer<32> buffer4(std::move(buffer3));
+
+	ASSERT_EQ(buffer4.GetSize(), 0);
+	ASSERT_EQ(buffer4.GetFreeSize(), 32);
+	ASSERT_TRUE(buffer4.TryPush(&test_data, sizeof(test_data)));
+	ASSERT_EQ(buffer4.GetSize(), sizeof(test_data));
+	ASSERT_EQ(buffer4.GetFreeSize(), 32 - sizeof(test_data));
+	ASSERT_EQ(buffer4.Pop(sizeof(test_data), [test_data](void* ptr, SizeType size) {
+		ASSERT_EQ(*(UInt32*)ptr, test_data);
+		ASSERT_EQ(size, sizeof(test_data));
+	}),
+			  sizeof(test_data));
+	ASSERT_EQ(buffer4.GetSize(), 0);
+	ASSERT_EQ(buffer4.GetFreeSize(), 32);
 }
 
 TEST(LockFreeSCSPFixedSizeByteRingBuffer, CopyOperatorTest)
@@ -239,6 +279,27 @@ TEST(LockFreeSCSPFixedSizeByteRingBuffer, CopyOperatorTest)
 		ASSERT_EQ(*(UInt32*)ptr, test_data);
 		ASSERT_EQ(size, sizeof(test_data));
 	});
+
+	LockFreeSCSPFixedSizeByteRingBuffer<32> buffer3;
+	ASSERT_EQ(buffer3.GetSize(), 0);
+	ASSERT_EQ(buffer3.GetFreeSize(), 32);
+
+	buffer2 = buffer3;
+
+	ASSERT_EQ(buffer3.GetSize(), 0);
+	ASSERT_EQ(buffer3.GetFreeSize(), 32);
+	ASSERT_EQ(buffer2.GetSize(), 0);
+	ASSERT_EQ(buffer2.GetFreeSize(), 32);
+	ASSERT_TRUE(buffer2.TryPush(&test_data, sizeof(test_data)));
+	ASSERT_EQ(buffer2.GetSize(), sizeof(test_data));
+	ASSERT_EQ(buffer2.GetFreeSize(), 32 - sizeof(test_data));
+	ASSERT_EQ(buffer2.Pop(sizeof(test_data), [test_data](void* ptr, SizeType size) {
+		ASSERT_EQ(*(UInt32*)ptr, test_data);
+		ASSERT_EQ(size, sizeof(test_data));
+	}),
+			  sizeof(test_data));
+	ASSERT_EQ(buffer2.GetSize(), 0);
+	ASSERT_EQ(buffer2.GetFreeSize(), 32);
 }
 
 TEST(LockFreeSCSPFixedSizeByteRingBuffer, MoveOperatorTest)
@@ -267,6 +328,25 @@ TEST(LockFreeSCSPFixedSizeByteRingBuffer, MoveOperatorTest)
 		ASSERT_EQ(*(UInt32*)ptr, test_data);
 		ASSERT_EQ(size, sizeof(test_data));
 	});
+
+	LockFreeSCSPFixedSizeByteRingBuffer<32> buffer3;
+	ASSERT_EQ(buffer3.GetSize(), 0);
+	ASSERT_EQ(buffer3.GetFreeSize(), 32);
+
+	buffer2 = std::move(buffer3);
+
+	ASSERT_EQ(buffer2.GetSize(), 0);
+	ASSERT_EQ(buffer2.GetFreeSize(), 32);
+	ASSERT_TRUE(buffer2.TryPush(&test_data, sizeof(test_data)));
+	ASSERT_EQ(buffer2.GetSize(), sizeof(test_data));
+	ASSERT_EQ(buffer2.GetFreeSize(), 32 - sizeof(test_data));
+	ASSERT_EQ(buffer2.Pop(sizeof(test_data), [test_data](void* ptr, SizeType size) {
+		ASSERT_EQ(*(UInt32*)ptr, test_data);
+		ASSERT_EQ(size, sizeof(test_data));
+	}),
+			  sizeof(test_data));
+	ASSERT_EQ(buffer2.GetSize(), 0);
+	ASSERT_EQ(buffer2.GetFreeSize(), 32);
 }
 
 TEST(LockFreeSCSPFixedSizeByteRingBuffer, AnotherAllocatorCopyConstructionTest)
@@ -298,6 +378,27 @@ TEST(LockFreeSCSPFixedSizeByteRingBuffer, AnotherAllocatorCopyConstructionTest)
 		ASSERT_EQ(*(UInt32*)ptr, test_data);
 		ASSERT_EQ(size, sizeof(test_data));
 	});
+
+	LockFreeSCSPFixedSizeByteRingBuffer<32, MemoryManagerAllocator> buffer3;
+	ASSERT_EQ(buffer3.GetSize(), 0);
+	ASSERT_EQ(buffer3.GetFreeSize(), 32);
+
+	LockFreeSCSPFixedSizeByteRingBuffer<32, StdAllocator> buffer4(buffer3);
+
+	ASSERT_EQ(buffer3.GetSize(), 0);
+	ASSERT_EQ(buffer3.GetFreeSize(), 32);
+	ASSERT_EQ(buffer4.GetSize(), 0);
+	ASSERT_EQ(buffer4.GetFreeSize(), 32);
+	ASSERT_TRUE(buffer4.TryPush(&test_data, sizeof(test_data)));
+	ASSERT_EQ(buffer4.GetSize(), sizeof(test_data));
+	ASSERT_EQ(buffer4.GetFreeSize(), 32 - sizeof(test_data));
+	ASSERT_EQ(buffer4.Pop(sizeof(test_data), [test_data](void* ptr, SizeType size) {
+		ASSERT_EQ(*(UInt32*)ptr, test_data);
+		ASSERT_EQ(size, sizeof(test_data));
+	}),
+			  sizeof(test_data));
+	ASSERT_EQ(buffer4.GetSize(), 0);
+	ASSERT_EQ(buffer4.GetFreeSize(), 32);
 }
 
 TEST(LockFreeSCSPFixedSizeByteRingBuffer, AnotherAllocatorMoveConstructionTest)
@@ -321,6 +422,25 @@ TEST(LockFreeSCSPFixedSizeByteRingBuffer, AnotherAllocatorMoveConstructionTest)
 		ASSERT_EQ(*(UInt32*)ptr, test_data);
 		ASSERT_EQ(size, sizeof(test_data));
 	});
+
+	LockFreeSCSPFixedSizeByteRingBuffer<32, MemoryManagerAllocator> buffer3;
+	ASSERT_EQ(buffer3.GetSize(), 0);
+	ASSERT_EQ(buffer3.GetFreeSize(), 32);
+
+	LockFreeSCSPFixedSizeByteRingBuffer<32, StdAllocator> buffer4(std::move(buffer3));
+
+	ASSERT_EQ(buffer4.GetSize(), 0);
+	ASSERT_EQ(buffer4.GetFreeSize(), 32);
+	ASSERT_TRUE(buffer4.TryPush(&test_data, sizeof(test_data)));
+	ASSERT_EQ(buffer4.GetSize(), sizeof(test_data));
+	ASSERT_EQ(buffer4.GetFreeSize(), 32 - sizeof(test_data));
+	ASSERT_EQ(buffer4.Pop(sizeof(test_data), [test_data](void* ptr, SizeType size) {
+		ASSERT_EQ(*(UInt32*)ptr, test_data);
+		ASSERT_EQ(size, sizeof(test_data));
+	}),
+			  sizeof(test_data));
+	ASSERT_EQ(buffer4.GetSize(), 0);
+	ASSERT_EQ(buffer4.GetFreeSize(), 32);
 }
 
 TEST(LockFreeSCSPFixedSizeByteRingBuffer, AnotherAllocatorCopyOperatorTest)
@@ -356,6 +476,27 @@ TEST(LockFreeSCSPFixedSizeByteRingBuffer, AnotherAllocatorCopyOperatorTest)
 		ASSERT_EQ(*(UInt32*)ptr, test_data);
 		ASSERT_EQ(size, sizeof(test_data));
 	});
+
+	LockFreeSCSPFixedSizeByteRingBuffer<32, MemoryManagerAllocator> buffer3;
+	ASSERT_EQ(buffer3.GetSize(), 0);
+	ASSERT_EQ(buffer3.GetFreeSize(), 32);
+
+	buffer2 = buffer3;
+
+	ASSERT_EQ(buffer3.GetSize(), 0);
+	ASSERT_EQ(buffer3.GetFreeSize(), 32);
+	ASSERT_EQ(buffer2.GetSize(), 0);
+	ASSERT_EQ(buffer2.GetFreeSize(), 32);
+	ASSERT_TRUE(buffer2.TryPush(&test_data, sizeof(test_data)));
+	ASSERT_EQ(buffer2.GetSize(), sizeof(test_data));
+	ASSERT_EQ(buffer2.GetFreeSize(), 32 - sizeof(test_data));
+	ASSERT_EQ(buffer2.Pop(sizeof(test_data), [test_data](void* ptr, SizeType size) {
+		ASSERT_EQ(*(UInt32*)ptr, test_data);
+		ASSERT_EQ(size, sizeof(test_data));
+	}),
+			  sizeof(test_data));
+	ASSERT_EQ(buffer2.GetSize(), 0);
+	ASSERT_EQ(buffer2.GetFreeSize(), 32);
 }
 
 TEST(LockFreeSCSPFixedSizeByteRingBuffer, AnotherAllocatorMoveOperatorTest)
@@ -384,4 +525,23 @@ TEST(LockFreeSCSPFixedSizeByteRingBuffer, AnotherAllocatorMoveOperatorTest)
 		ASSERT_EQ(*(UInt32*)ptr, test_data);
 		ASSERT_EQ(size, sizeof(test_data));
 	});
+
+	LockFreeSCSPFixedSizeByteRingBuffer<32, MemoryManagerAllocator> buffer3;
+	ASSERT_EQ(buffer3.GetSize(), 0);
+	ASSERT_EQ(buffer3.GetFreeSize(), 32);
+
+	buffer2 = std::move(buffer3);
+
+	ASSERT_EQ(buffer2.GetSize(), 0);
+	ASSERT_EQ(buffer2.GetFreeSize(), 32);
+	ASSERT_TRUE(buffer2.TryPush(&test_data, sizeof(test_data)));
+	ASSERT_EQ(buffer2.GetSize(), sizeof(test_data));
+	ASSERT_EQ(buffer2.GetFreeSize(), 32 - sizeof(test_data));
+	ASSERT_EQ(buffer2.Pop(sizeof(test_data), [test_data](void* ptr, SizeType size) {
+		ASSERT_EQ(*(UInt32*)ptr, test_data);
+		ASSERT_EQ(size, sizeof(test_data));
+	}),
+			  sizeof(test_data));
+	ASSERT_EQ(buffer2.GetSize(), 0);
+	ASSERT_EQ(buffer2.GetFreeSize(), 32);
 }

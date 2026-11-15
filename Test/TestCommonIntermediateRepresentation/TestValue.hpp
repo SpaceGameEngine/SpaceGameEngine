@@ -420,6 +420,8 @@ TEST(BlockValue, GetOperationsTest)
 	ASSERT_EQ(op2.GetArgumentSize(), 1);
 	ASSERT_EQ(DynamicCast<const IntegerValue>(op2.GetArgument(0))->GetValue(), 2);
 	ASSERT_EQ(op2.GetArgument(0).GetBelongedOperation(), &op2);
+	ASSERT_EQ(op1.GetBelongedBlock(), &block_value_with_ops);
+	ASSERT_EQ(op2.GetBelongedBlock(), &block_value_with_ops);
 }
 
 TEST(BlockValue, DynamicCastTest)

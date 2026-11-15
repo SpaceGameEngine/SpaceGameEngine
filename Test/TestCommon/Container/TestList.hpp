@@ -1458,8 +1458,31 @@ TEST(List, CopyConstructionTest)
 
 	ASSERT_TRUE(CheckListConnection(*pl));
 	//----------------------------------------------------------
+	List<test_list_object>* pl3 = new List<test_list_object>();
+	List<test_list_object>* pl4 = new List<test_list_object>(*pl3);
+	ASSERT_EQ(pl3->GetSize(), 0);
+	ASSERT_EQ(pl4->GetSize(), 0);
+	ASSERT_EQ(pl4->GetBegin(), pl4->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		ASSERT_EQ(pl4->EmplaceBack(i).val, i);
+	}
+
+	ASSERT_EQ(pl4->GetSize(), test_size);
+	cnt = 0;
+	for (auto i = pl4->GetConstBegin(); i != pl4->GetConstEnd(); ++i, ++cnt)
+	{
+		ASSERT_EQ(i->val, cnt);
+	}
+	ASSERT_EQ(cnt, test_size);
+
+	ASSERT_TRUE(CheckListConnection(*pl4));
+	//----------------------------------------------------------
 	delete pl;
 	delete pl2;
+	delete pl3;
+	delete pl4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 2);
@@ -1505,8 +1528,31 @@ TEST(List, MoveConstructionTest)
 
 	ASSERT_EQ(pl->GetSize(), 0);
 	//----------------------------------------------------------
+	List<test_list_object>* pl3 = new List<test_list_object>();
+	List<test_list_object>* pl4 = new List<test_list_object>(std::move(*pl3));
+	ASSERT_EQ(pl4->GetSize(), 0);
+	ASSERT_EQ(pl4->GetBegin(), pl4->GetEnd());
+	ASSERT_EQ(pl3->GetSize(), 0);
+
+	for (int i = 0; i < test_size; i++)
+	{
+		ASSERT_EQ(pl4->EmplaceBack(i).val, i);
+	}
+
+	ASSERT_EQ(pl4->GetSize(), test_size);
+	cnt = 0;
+	for (auto i = pl4->GetConstBegin(); i != pl4->GetConstEnd(); ++i, ++cnt)
+	{
+		ASSERT_EQ(i->val, cnt);
+	}
+	ASSERT_EQ(cnt, test_size);
+
+	ASSERT_TRUE(CheckListConnection(*pl4));
+	//----------------------------------------------------------
 	delete pl;
 	delete pl2;
+	delete pl3;
+	delete pl4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 1);
@@ -1573,6 +1619,22 @@ TEST(List, CopyAssignmentTest)
 
 	ASSERT_EQ(pl2->GetSize(), 0);
 	ASSERT_EQ(pl2->GetBegin(), pl2->GetEnd());
+	ASSERT_EQ(pl3->GetSize(), 0);
+
+	for (int i = 0; i < test_size; i++)
+	{
+		ASSERT_EQ(pl2->EmplaceBack(i).val, i);
+	}
+
+	ASSERT_EQ(pl2->GetSize(), test_size);
+	cnt = 0;
+	for (auto i = pl2->GetConstBegin(); i != pl2->GetConstEnd(); ++i, ++cnt)
+	{
+		ASSERT_EQ(i->val, cnt);
+	}
+	ASSERT_EQ(cnt, test_size);
+
+	ASSERT_TRUE(CheckListConnection(*pl2));
 	//----------------------------------------------------------
 	delete pl;
 	delete pl2;
@@ -1637,6 +1699,21 @@ TEST(List, MoveAssignmentTest)
 	ASSERT_EQ(pl2->GetSize(), 0);
 	ASSERT_EQ(pl2->GetBegin(), pl2->GetEnd());
 	ASSERT_EQ(pl3->GetSize(), 0);
+
+	for (int i = 0; i < test_size; i++)
+	{
+		ASSERT_EQ(pl2->EmplaceBack(i).val, i);
+	}
+
+	ASSERT_EQ(pl2->GetSize(), test_size);
+	cnt = 0;
+	for (auto i = pl2->GetConstBegin(); i != pl2->GetConstEnd(); ++i, ++cnt)
+	{
+		ASSERT_EQ(i->val, cnt);
+	}
+	ASSERT_EQ(cnt, test_size);
+
+	ASSERT_TRUE(CheckListConnection(*pl2));
 	//----------------------------------------------------------
 	delete pl;
 	delete pl2;
@@ -1694,8 +1771,31 @@ TEST(List, AnotherAllocatorCopyConstructionTest)
 
 	ASSERT_TRUE(CheckListConnection(*pl));
 	//----------------------------------------------------------
+	List<test_list_object, StdAllocator>* pl3 = new List<test_list_object, StdAllocator>();
+	List<test_list_object, MemoryManagerAllocator>* pl4 = new List<test_list_object, MemoryManagerAllocator>(*pl3);
+	ASSERT_EQ(pl3->GetSize(), 0);
+	ASSERT_EQ(pl4->GetSize(), 0);
+	ASSERT_EQ(pl4->GetBegin(), pl4->GetEnd());
+
+	for (int i = 0; i < test_size; i++)
+	{
+		ASSERT_EQ(pl4->EmplaceBack(i).val, i);
+	}
+
+	ASSERT_EQ(pl4->GetSize(), test_size);
+	cnt = 0;
+	for (auto i = pl4->GetConstBegin(); i != pl4->GetConstEnd(); ++i, ++cnt)
+	{
+		ASSERT_EQ(i->val, cnt);
+	}
+	ASSERT_EQ(cnt, test_size);
+
+	ASSERT_TRUE(CheckListConnection(*pl4));
+	//----------------------------------------------------------
 	delete pl;
 	delete pl2;
+	delete pl3;
+	delete pl4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 2);
@@ -1742,8 +1842,31 @@ TEST(List, AnotherAllocatorMoveConstructionTest)
 	ASSERT_EQ(pl->GetSize(), test_size);
 
 	//----------------------------------------------------------
+	List<test_list_object, StdAllocator>* pl3 = new List<test_list_object, StdAllocator>();
+	List<test_list_object, MemoryManagerAllocator>* pl4 = new List<test_list_object, MemoryManagerAllocator>(std::move(*pl3));
+	ASSERT_EQ(pl4->GetSize(), 0);
+	ASSERT_EQ(pl4->GetBegin(), pl4->GetEnd());
+	ASSERT_EQ(pl3->GetSize(), 0);
+
+	for (int i = 0; i < test_size; i++)
+	{
+		ASSERT_EQ(pl4->EmplaceBack(i).val, i);
+	}
+
+	ASSERT_EQ(pl4->GetSize(), test_size);
+	cnt = 0;
+	for (auto i = pl4->GetConstBegin(); i != pl4->GetConstEnd(); ++i, ++cnt)
+	{
+		ASSERT_EQ(i->val, cnt);
+	}
+	ASSERT_EQ(cnt, test_size);
+
+	ASSERT_TRUE(CheckListConnection(*pl4));
+	//----------------------------------------------------------
 	delete pl;
 	delete pl2;
+	delete pl3;
+	delete pl4;
 	for (int i = 0; i < test_size; i++)
 	{
 		ASSERT_EQ(val_pool[i], 1);
@@ -1810,6 +1933,22 @@ TEST(List, AnotherAllocatorCopyAssignmentTest)
 
 	ASSERT_EQ(pl2->GetSize(), 0);
 	ASSERT_EQ(pl2->GetBegin(), pl2->GetEnd());
+	ASSERT_EQ(pl3->GetSize(), 0);
+
+	for (int i = 0; i < test_size; i++)
+	{
+		ASSERT_EQ(pl2->EmplaceBack(i).val, i);
+	}
+
+	ASSERT_EQ(pl2->GetSize(), test_size);
+	cnt = 0;
+	for (auto i = pl2->GetConstBegin(); i != pl2->GetConstEnd(); ++i, ++cnt)
+	{
+		ASSERT_EQ(i->val, cnt);
+	}
+	ASSERT_EQ(cnt, test_size);
+
+	ASSERT_TRUE(CheckListConnection(*pl2));
 	//----------------------------------------------------------
 	delete pl;
 	delete pl2;
@@ -1874,6 +2013,21 @@ TEST(List, AnotherAllocatorMoveAssignmentTest)
 	ASSERT_EQ(pl2->GetSize(), 0);
 	ASSERT_EQ(pl2->GetBegin(), pl2->GetEnd());
 	ASSERT_EQ(pl3->GetSize(), 0);
+
+	for (int i = 0; i < test_size; i++)
+	{
+		ASSERT_EQ(pl2->EmplaceBack(i).val, i);
+	}
+
+	ASSERT_EQ(pl2->GetSize(), test_size);
+	cnt = 0;
+	for (auto i = pl2->GetConstBegin(); i != pl2->GetConstEnd(); ++i, ++cnt)
+	{
+		ASSERT_EQ(i->val, cnt);
+	}
+	ASSERT_EQ(cnt, test_size);
+
+	ASSERT_TRUE(CheckListConnection(*pl2));
 	//----------------------------------------------------------
 	delete pl;
 	delete pl2;

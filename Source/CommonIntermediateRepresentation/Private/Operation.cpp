@@ -57,7 +57,7 @@ bool OperationType::VerifyResults(const Vector<const ResultValue*>& results) con
 SGE_DEFINE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::CommonIntermediateRepresentation::OperationType);
 
 Operation::Operation(const OperationType& operation_type, Vector<const ResultValue*>&& results, Vector<const Value*>&& arguments, DictionaryAttribute&& attributes)
-	: m_OperationType(&operation_type), m_Results(std::move(results)), m_Arguments(std::move(arguments)), m_Attributes(std::move(attributes))
+	: m_OperationType(&operation_type), m_Results(std::move(results)), m_Arguments(std::move(arguments)), m_Attributes(std::move(attributes)), m_BelongedBlock(nullptr)
 {
 	LinkValues();
 }
@@ -74,7 +74,7 @@ Operation::~Operation()
 }
 
 Operation::Operation(Operation&& other)
-	: m_OperationType(other.m_OperationType), m_Results(std::move(other.m_Results)), m_Arguments(std::move(other.m_Arguments)), m_Attributes(std::move(other.m_Attributes))
+	: m_OperationType(other.m_OperationType), m_Results(std::move(other.m_Results)), m_Arguments(std::move(other.m_Arguments)), m_Attributes(std::move(other.m_Attributes)), m_BelongedBlock(other.m_BelongedBlock)
 {
 	LinkValues();
 	other.m_OperationType = nullptr;
@@ -83,10 +83,20 @@ Operation::Operation(Operation&& other)
 SpaceGameEngine::CommonIntermediateRepresentation::Operation& Operation::operator=(Operation&& other)
 {
 	SGE_ASSERT(SelfAssignmentError, this, &other);
+
+	if (m_OperationType)
+	{
+		for (auto iter = m_Arguments.GetBegin(); iter != m_Arguments.GetEnd(); ++iter)
+			DefaultAllocator::Delete(const_cast<Value*>(*iter));
+		for (auto iter = m_Results.GetBegin(); iter != m_Results.GetEnd(); ++iter)
+			DefaultAllocator::Delete(const_cast<ResultValue*>(*iter));
+	}
+
 	m_OperationType = other.m_OperationType;
 	m_Results = std::move(other.m_Results);
 	m_Arguments = std::move(other.m_Arguments);
 	m_Attributes = std::move(other.m_Attributes);
+	m_BelongedBlock = other.m_BelongedBlock;
 	LinkValues();
 	other.m_OperationType = nullptr;
 	return *this;
@@ -129,12 +139,22 @@ const SpaceGameEngine::CommonIntermediateRepresentation::DictionaryAttribute& Op
 	return m_Attributes;
 }
 
+const SpaceGameEngine::CommonIntermediateRepresentation::BlockValue* Operation::GetBelongedBlock() const
+{
+	return m_BelongedBlock;
+}
+
 void Operation::LinkValues()
 {
 	for (auto iter = m_Arguments.GetBegin(); iter != m_Arguments.GetEnd(); ++iter)
 		const_cast<Value*>(*iter)->SetBelongedOperation(*this);
 	for (auto iter = m_Results.GetBegin(); iter != m_Results.GetEnd(); ++iter)
 		const_cast<ResultValue*>(*iter)->SetBelongedOperation(*this);
+}
+
+void Operation::SetBelongedBlock(const BlockValue& block)
+{
+	m_BelongedBlock = &block;
 }
 
 SGE_DEFINE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::CommonIntermediateRepresentation::InferReturnTypeOperationTypeInterface);
