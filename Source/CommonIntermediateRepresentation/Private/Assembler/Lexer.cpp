@@ -32,13 +32,12 @@ Pair<Vector<CommonParser::Lexer::Token>, Vector<CommonParser::ParserError>> Spac
 									CombineToken(
 										TransformToken(tokens_and_errors.m_First,
 													   [=](const Token& token) {
-														   if (token.GetType() == SpaceGameEngine::CommonParser::Lexer::TokenTypes::Identifier)
-														   {
-															   if (token.GetContent() == SGE_STR("true") || token.GetContent() == SGE_STR("false"))
-															   {
-																   return Token(SpaceGameEngine::CommonIntermediateRepresentation::Assembler::TokenTypes::BooleanLiteral, token.GetContent(), token.GetLine(), token.GetColumn());
-															   }
-														   }
+														   auto token_type = token.GetType();
+														   const auto& content = token.GetContent();
+
+														   if (token_type == SpaceGameEngine::CommonParser::Lexer::TokenTypes::Identifier && (content == SGE_STR("true") || content == SGE_STR("false")))
+															   return Token(SpaceGameEngine::CommonIntermediateRepresentation::Assembler::TokenTypes::BooleanLiteral, content, token.GetLine(), token.GetColumn());
+
 														   return token;
 													   }),
 										{SpaceGameEngine::CommonParser::Lexer::TokenTypes::Identifier, SpaceGameEngine::CommonParser::Lexer::TokenTypes::Dot, SpaceGameEngine::CommonParser::Lexer::TokenTypes::Identifier}, SpaceGameEngine::CommonIntermediateRepresentation::Assembler::TokenTypes::SymbolIdentifier),

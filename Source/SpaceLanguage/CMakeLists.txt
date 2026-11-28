@@ -15,6 +15,8 @@ add_library(SpaceLanguage SHARED
         Private/IntermediateRepresentation/RegisterAllocator.cpp
         Private/IntermediateRepresentation/Translator.cpp
         Private/Linker/CompiledObject.cpp
+        Private/SpaceMetaLanguage/Lexer.cpp
+        Private/SpaceMetaLanguage/Parser.cpp
         )
 target_compile_definitions(SpaceLanguage PRIVATE SPACE_LANGUAGE_EXPORTS)
 target_include_directories(SpaceLanguage PUBLIC Public)

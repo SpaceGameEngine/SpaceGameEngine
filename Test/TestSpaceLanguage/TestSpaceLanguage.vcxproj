@@ -180,6 +180,8 @@
   <ItemGroup>
     <ClInclude Include="IntermediateRepresentation\TestIntermediateRepresentation.hpp" />
     <ClInclude Include="Linker\TestLinker.hpp" />
+    <ClInclude Include="SpaceMetaLanguage\TestLexer.hpp" />
+    <ClInclude Include="SpaceMetaLanguage\TestParser.hpp" />
     <ClInclude Include="VirtualMachine\ExternalCallerModule\TestCoreModule.hpp" />
     <ClInclude Include="VirtualMachine\TestAssembler.hpp" />
     <ClInclude Include="VirtualMachine\TestVirtualMachine.hpp" />

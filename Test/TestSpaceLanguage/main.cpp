@@ -22,6 +22,8 @@ limitations under the License.
 #include "VirtualMachine/ExternalCallerModule/TestCoreModule.hpp"
 #include "IntermediateRepresentation/TestIntermediateRepresentation.hpp"
 #include "Linker/TestLinker.hpp"
+#include "SpaceMetaLanguage/TestLexer.hpp"
+#include "SpaceMetaLanguage/TestParser.hpp"
 
 SpaceGameEngine::Bootstrap bootstrap;
 

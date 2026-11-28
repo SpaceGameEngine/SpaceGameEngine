@@ -16,6 +16,9 @@
     <Filter Include="VirtualMachine\ExternalCallerModule">
       <UniqueIdentifier>{5e30b41c-1bec-44fd-a420-c140e8d04104}</UniqueIdentifier>
     </Filter>
+    <Filter Include="SpaceMetaLanguage">
+      <UniqueIdentifier>{b541c8da-9724-4a05-9819-2936efb061d0}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Linker\TestLinker.hpp">
@@ -32,6 +35,12 @@
     </ClInclude>
     <ClInclude Include="VirtualMachine\ExternalCallerModule\TestCoreModule.hpp">
       <Filter>VirtualMachine\ExternalCallerModule</Filter>
+    </ClInclude>
+    <ClInclude Include="SpaceMetaLanguage\TestLexer.hpp">
+      <Filter>SpaceMetaLanguage</Filter>
+    </ClInclude>
+    <ClInclude Include="SpaceMetaLanguage\TestParser.hpp">
+      <Filter>SpaceMetaLanguage</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -31,6 +31,12 @@
     <Filter Include="Private\Linker">
       <UniqueIdentifier>{4c9f26e8-c6f3-48fc-9c24-526f84caa8e4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Public\SpaceMetaLanguage">
+      <UniqueIdentifier>{146adf44-19c7-4d7e-bf97-14713ca5fa0b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Private\SpaceMetaLanguage">
+      <UniqueIdentifier>{bec63e90-15db-4b3b-a430-d79cc89b8adb}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Private\DoxygenConfig.hpp">
@@ -87,6 +93,12 @@
     <ClInclude Include="Public\IntermediateRepresentation\BasicBlock.h">
       <Filter>Public\IntermediateRepresentation</Filter>
     </ClInclude>
+    <ClInclude Include="Public\SpaceMetaLanguage\Lexer.h">
+      <Filter>Public\SpaceMetaLanguage</Filter>
+    </ClInclude>
+    <ClInclude Include="Public\SpaceMetaLanguage\Parser.h">
+      <Filter>Public\SpaceMetaLanguage</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Private\SpaceLanguageModule.cpp">
@@ -136,6 +148,12 @@
     </ClCompile>
     <ClCompile Include="Private\IntermediateRepresentation\BasicBlock.cpp">
       <Filter>Private\IntermediateRepresentation</Filter>
+    </ClCompile>
+    <ClCompile Include="Private\SpaceMetaLanguage\Lexer.cpp">
+      <Filter>Private\SpaceMetaLanguage</Filter>
+    </ClCompile>
+    <ClCompile Include="Private\SpaceMetaLanguage\Parser.cpp">
+      <Filter>Private\SpaceMetaLanguage</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>
