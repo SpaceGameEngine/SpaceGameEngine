@@ -98,7 +98,7 @@ SpaceGameEngine::CommonParser::Lexer::SymbolSet::SymbolSet()
 				 Pair<const Char, TokenType>(SGE_STR('|'), TokenTypes::Vertical),
 				 Pair<const Char, TokenType>(SGE_STR('}'), TokenTypes::RightCurlyBracket),
 				 Pair<const Char, TokenType>(SGE_STR('~'), TokenTypes::Tilde),
-				 Pair<const Char, TokenType>(SGE_STR('`'), TokenTypes::Quote)})
+				 Pair<const Char, TokenType>(SGE_STR('`'), TokenTypes::BackQuote)})
 {
 }
 

@@ -62,7 +62,7 @@ Pair<Vector<CommonParser::Lexer::Token>, Vector<CommonParser::ParserError>> Spac
 												   token_type == SpaceGameEngine::CommonParser::Lexer::TokenTypes::Caret ||
 												   token_type == SpaceGameEngine::CommonParser::Lexer::TokenTypes::Vertical ||
 												   token_type == SpaceGameEngine::CommonParser::Lexer::TokenTypes::Tilde ||
-												   token_type == SpaceGameEngine::CommonParser::Lexer::TokenTypes::Quote)
+												   token_type == SpaceGameEngine::CommonParser::Lexer::TokenTypes::BackQuote)
 												   return Token(SpaceGameEngine::CommonParser::Lexer::TokenTypes::Identifier, content, token.GetLine(), token.GetColumn());
 											   return token;
 										   }),

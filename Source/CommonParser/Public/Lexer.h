@@ -70,7 +70,7 @@ namespace SpaceGameEngine::CommonParser::Lexer
 		inline constexpr const TokenType Vertical = 34;				 //|
 		inline constexpr const TokenType RightCurlyBracket = 35;	 //}
 		inline constexpr const TokenType Tilde = 36;				 //~
-		inline constexpr const TokenType Quote = 37;				 //`
+		inline constexpr const TokenType BackQuote = 37;			 //`
 		inline constexpr const TokenType CommentLine = 38;
 		inline constexpr const TokenType CommentBlock = 39;
 		inline constexpr const TokenType DefaultTokenTypesCount = 40;
@@ -753,10 +753,10 @@ namespace SpaceGameEngine::CommonParser::Lexer
 														 MatchCharsCondition<SGE_STR("~")>,
 														 ChainAction<CppLikeStyleLexerContext, SetTokenLineAndColumnAction, AdvanceAction, SubmitAction<TokenTypes::Tilde>>,
 														 SGE_STR("IdleState")>;
-			using IdleSubmitQuoteTransition = Transition<CppLikeStyleLexerContext,
-														 MatchCharsCondition<SGE_STR("`")>,
-														 ChainAction<CppLikeStyleLexerContext, SetTokenLineAndColumnAction, AdvanceAction, SubmitAction<TokenTypes::Quote>>,
-														 SGE_STR("IdleState")>;
+			using IdleSubmitBackQuoteTransition = Transition<CppLikeStyleLexerContext,
+															 MatchCharsCondition<SGE_STR("`")>,
+															 ChainAction<CppLikeStyleLexerContext, SetTokenLineAndColumnAction, AdvanceAction, SubmitAction<TokenTypes::BackQuote>>,
+															 SGE_STR("IdleState")>;
 			using IdleInvalidCharacterTransition = Transition<CppLikeStyleLexerContext,
 															  DefaultCondition,
 															  ChainAction<CppLikeStyleLexerContext, ThrowAction<ErrorTypeId::IdleInvalidCharacter>, SkipAction>,
@@ -1073,7 +1073,7 @@ namespace SpaceGameEngine::CommonParser::Lexer
 									IdleSubmitVerticalTransition,
 									IdleSubmitRightCurlyBracketTransition,
 									IdleSubmitTildeTransition,
-									IdleSubmitQuoteTransition,
+									IdleSubmitBackQuoteTransition,
 									IdleInvalidCharacterTransition>;
 			using IdentifierState = State<CppLikeStyleLexerContext, SGE_STR("IdentifierState"),
 										  IdentifierToIdentifierTransition,
