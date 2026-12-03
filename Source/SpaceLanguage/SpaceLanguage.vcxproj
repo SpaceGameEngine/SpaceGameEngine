@@ -97,7 +97,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <DelayLoadDLLs>Common.dll;CommonParser.dll</DelayLoadDLLs>
+      <DelayLoadDLLs>Common.dll;CommonParser.dll;CommonIntermediateRepresentation.dll</DelayLoadDLLs>
       <SupportUnloadOfDelayLoadedDLL>true</SupportUnloadOfDelayLoadedDLL>
     </Link>
   </ItemDefinitionGroup>
@@ -116,7 +116,7 @@
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <DelayLoadDLLs>Common.dll;CommonParser.dll</DelayLoadDLLs>
+      <DelayLoadDLLs>Common.dll;CommonParser.dll;CommonIntermediateRepresentation.dll</DelayLoadDLLs>
       <SupportUnloadOfDelayLoadedDLL>true</SupportUnloadOfDelayLoadedDLL>
     </Link>
   </ItemDefinitionGroup>
@@ -131,7 +131,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <DelayLoadDLLs>Common.dll;CommonParser.dll</DelayLoadDLLs>
+      <DelayLoadDLLs>Common.dll;CommonParser.dll;CommonIntermediateRepresentation.dll</DelayLoadDLLs>
       <SupportUnloadOfDelayLoadedDLL>true</SupportUnloadOfDelayLoadedDLL>
     </Link>
   </ItemDefinitionGroup>
@@ -150,7 +150,7 @@
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <DelayLoadDLLs>Common.dll;CommonParser.dll</DelayLoadDLLs>
+      <DelayLoadDLLs>Common.dll;CommonParser.dll;CommonIntermediateRepresentation.dll</DelayLoadDLLs>
       <SupportUnloadOfDelayLoadedDLL>true</SupportUnloadOfDelayLoadedDLL>
     </Link>
   </ItemDefinitionGroup>
@@ -178,6 +178,7 @@
     <ClInclude Include="Public\IntermediateRepresentation\Variable.h" />
     <ClInclude Include="Public\Linker\CompiledObject.h" />
     <ClInclude Include="Public\SpaceLanguageAPI.h" />
+    <ClInclude Include="Public\SpaceMetaLanguage\HighLevelDialect.h" />
     <ClInclude Include="Public\SpaceMetaLanguage\Lexer.h" />
     <ClInclude Include="Public\SpaceMetaLanguage\Parser.h" />
     <ClInclude Include="Public\VirtualMachine\Assembler.h" />
@@ -198,6 +199,7 @@
     <ClCompile Include="Private\Linker\CompiledObject.cpp" />
     <ClCompile Include="Private\Logger.cpp" />
     <ClCompile Include="Private\SpaceLanguageModule.cpp" />
+    <ClCompile Include="Private\SpaceMetaLanguage\HighLevelDialect.cpp" />
     <ClCompile Include="Private\SpaceMetaLanguage\Lexer.cpp" />
     <ClCompile Include="Private\SpaceMetaLanguage\Parser.cpp" />
     <ClCompile Include="Private\VirtualMachine\Assembler.cpp" />

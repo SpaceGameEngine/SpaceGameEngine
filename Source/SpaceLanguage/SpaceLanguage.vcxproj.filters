@@ -99,6 +99,9 @@
     <ClInclude Include="Public\SpaceMetaLanguage\Parser.h">
       <Filter>Public\SpaceMetaLanguage</Filter>
     </ClInclude>
+    <ClInclude Include="Public\SpaceMetaLanguage\HighLevelDialect.h">
+      <Filter>Public\SpaceMetaLanguage</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Private\SpaceLanguageModule.cpp">
@@ -153,6 +156,9 @@
       <Filter>Private\SpaceMetaLanguage</Filter>
     </ClCompile>
     <ClCompile Include="Private\SpaceMetaLanguage\Parser.cpp">
+      <Filter>Private\SpaceMetaLanguage</Filter>
+    </ClCompile>
+    <ClCompile Include="Private\SpaceMetaLanguage\HighLevelDialect.cpp">
       <Filter>Private\SpaceMetaLanguage</Filter>
     </ClCompile>
   </ItemGroup>

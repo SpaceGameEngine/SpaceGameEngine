@@ -42,5 +42,8 @@
     <ClInclude Include="SpaceMetaLanguage\TestParser.hpp">
       <Filter>SpaceMetaLanguage</Filter>
     </ClInclude>
+    <ClInclude Include="SpaceMetaLanguage\TestHighLevelDialect.hpp">
+      <Filter>SpaceMetaLanguage</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

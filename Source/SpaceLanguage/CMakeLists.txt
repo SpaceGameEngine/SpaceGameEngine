@@ -17,6 +17,7 @@ add_library(SpaceLanguage SHARED
         Private/Linker/CompiledObject.cpp
         Private/SpaceMetaLanguage/Lexer.cpp
         Private/SpaceMetaLanguage/Parser.cpp
+        Private/SpaceMetaLanguage/HighLevelDialect.cpp
         )
 target_compile_definitions(SpaceLanguage PRIVATE SPACE_LANGUAGE_EXPORTS)
 target_include_directories(SpaceLanguage PUBLIC Public)

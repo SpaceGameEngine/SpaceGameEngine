@@ -24,6 +24,7 @@ limitations under the License.
 #include "Linker/TestLinker.hpp"
 #include "SpaceMetaLanguage/TestLexer.hpp"
 #include "SpaceMetaLanguage/TestParser.hpp"
+#include "SpaceMetaLanguage/TestHighLevelDialect.hpp"
 
 SpaceGameEngine::Bootstrap bootstrap;
 
