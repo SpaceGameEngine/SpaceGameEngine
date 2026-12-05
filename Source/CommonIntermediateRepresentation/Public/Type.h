@@ -27,7 +27,7 @@ namespace SpaceGameEngine::CommonIntermediateRepresentation
 {
 	class Dialect;
 
-	class COMMON_INTERMEDIATE_REPRESENTATION_API Type : public DynamicCastHelperForBase<Type>, InterfaceContainer<Type>
+	class COMMON_INTERMEDIATE_REPRESENTATION_API Type : public DynamicCastHelperForBase<Type>, public InterfaceContainer<Type>
 	{
 	public:
 		virtual ~Type();

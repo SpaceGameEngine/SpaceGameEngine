@@ -14,13 +14,78 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 #include "SpaceMetaLanguage/HighLevelDialect.h"
+#include "Value.h"
 
 using namespace SpaceGameEngine;
 using namespace SpaceGameEngine::SpaceLanguage::SpaceMetaLanguage;
 
 SpaceLanguage::SpaceMetaLanguage::HighLevelDialect::HighLevelDialect(CommonIntermediateRepresentation::Context& context)
-	: CommonIntermediateRepresentation::Dialect(SGE_STR("SpaceMetaLanguageHighLevelDialect"), context)
+	: CommonIntermediateRepresentation::Dialect(SGE_STR("SpaceMetaLanguageHighLevel"), context)
 {
+	AddType<HighLevelDialectType::TupleType>();
+	AddType<HighLevelDialectType::SymbolType>();
+	AddOperationType<HighLevelDialectOperationType::TupleOperationType>();
+	AddOperationType<HighLevelDialectOperationType::SymbolOperationType>();
 }
 
 SGE_DEFINE_TYPE_ID(SPACE_LANGUAGE_API, SpaceGameEngine::SpaceLanguage::SpaceMetaLanguage::HighLevelDialect);
+
+HighLevelDialectType::TupleType::TupleType(CommonIntermediateRepresentation::Dialect& dialect)
+	: CommonIntermediateRepresentation::Type(SGE_STR("Tuple"), dialect)
+{
+}
+
+SGE_DEFINE_TYPE_ID(SPACE_LANGUAGE_API, SpaceGameEngine::SpaceLanguage::SpaceMetaLanguage::HighLevelDialectType::TupleType);
+
+HighLevelDialectType::SymbolType::SymbolType(CommonIntermediateRepresentation::Dialect& dialect)
+	: CommonIntermediateRepresentation::Type(SGE_STR("Symbol"), dialect)
+{
+}
+
+SGE_DEFINE_TYPE_ID(SPACE_LANGUAGE_API, SpaceGameEngine::SpaceLanguage::SpaceMetaLanguage::HighLevelDialectType::SymbolType);
+
+HighLevelDialectOperationType::TupleOperationType::TupleOperationType(CommonIntermediateRepresentation::Dialect& dialect)
+	: CommonIntermediateRepresentation::OperationType(SGE_STR("Tuple"), dialect)
+{
+}
+
+bool HighLevelDialectOperationType::TupleOperationType::VerifyResults(const Vector<const CommonIntermediateRepresentation::ResultValue*>& results) const
+{
+	return results.GetSize() == 1 && &results[0]->GetType() == &GetBelongedDialect().GetType<HighLevelDialectType::TupleType>();
+}
+
+SpaceGameEngine::Optional<SpaceGameEngine::Vector<const SpaceGameEngine::CommonIntermediateRepresentation::Type*>> HighLevelDialectOperationType::TupleOperationType::InferReturnTypes(const Vector<const CommonIntermediateRepresentation::Value*>& arguments) const
+{
+	return Vector<const CommonIntermediateRepresentation::Type*>({&GetBelongedDialect().GetType<HighLevelDialectType::TupleType>()});
+}
+
+SGE_DEFINE_TYPE_ID(SPACE_LANGUAGE_API, SpaceGameEngine::SpaceLanguage::SpaceMetaLanguage::HighLevelDialectOperationType::TupleOperationType);
+
+HighLevelDialectOperationType::SymbolOperationType::SymbolOperationType(CommonIntermediateRepresentation::Dialect& dialect)
+	: CommonIntermediateRepresentation::OperationType(SGE_STR("Symbol"), dialect)
+{
+}
+
+bool HighLevelDialectOperationType::SymbolOperationType::VerifyArguments(const Vector<const CommonIntermediateRepresentation::Value*>& arguments) const
+{
+	if (arguments.GetSize() != 1)
+		return false;
+	auto symbol_name = DynamicCast<CommonIntermediateRepresentation::StringValue>(*arguments[0]);
+	if (!symbol_name)
+		return false;
+	if (!symbol_name->GetValue().GetSize())
+		return false;
+	return true;
+}
+
+bool HighLevelDialectOperationType::SymbolOperationType::VerifyResults(const Vector<const CommonIntermediateRepresentation::ResultValue*>& results) const
+{
+	return results.GetSize() == 1 && &results[0]->GetType() == &GetBelongedDialect().GetType<HighLevelDialectType::SymbolType>();
+}
+
+SpaceGameEngine::Optional<SpaceGameEngine::Vector<const SpaceGameEngine::CommonIntermediateRepresentation::Type*>> HighLevelDialectOperationType::SymbolOperationType::InferReturnTypes(const Vector<const CommonIntermediateRepresentation::Value*>& arguments) const
+{
+	return Vector<const CommonIntermediateRepresentation::Type*>({&GetBelongedDialect().GetType<HighLevelDialectType::SymbolType>()});
+}
+
+SGE_DEFINE_TYPE_ID(SPACE_LANGUAGE_API, SpaceGameEngine::SpaceLanguage::SpaceMetaLanguage::HighLevelDialectOperationType::SymbolOperationType);

@@ -28,16 +28,68 @@ namespace SpaceGameEngine::SpaceLanguage::SpaceMetaLanguage
 	class SPACE_LANGUAGE_API HighLevelDialect : public CommonIntermediateRepresentation::Dialect, public DynamicCastHelperForDerived<HighLevelDialect, CommonIntermediateRepresentation::Dialect>
 	{
 	public:
-		friend class CommonIntermediateRepresentation::Context;
+		HighLevelDialect(CommonIntermediateRepresentation::Context& context);
 
 		using DynamicCastHelperForDerived<HighLevelDialect, CommonIntermediateRepresentation::Dialect>::IsInstance;
-
-	private:
-		HighLevelDialect(CommonIntermediateRepresentation::Context& context);
 	};
+
+	namespace HighLevelDialectType
+	{
+		class SPACE_LANGUAGE_API TupleType : public CommonIntermediateRepresentation::Type, public DynamicCastHelperForDerived<TupleType, CommonIntermediateRepresentation::Type>
+		{
+		public:
+			TupleType(CommonIntermediateRepresentation::Dialect& dialect);
+
+			using DynamicCastHelperForDerived<TupleType, CommonIntermediateRepresentation::Type>::IsInstance;
+		};
+
+		class SPACE_LANGUAGE_API SymbolType : public CommonIntermediateRepresentation::Type, public DynamicCastHelperForDerived<SymbolType, CommonIntermediateRepresentation::Type>
+		{
+		public:
+			SymbolType(CommonIntermediateRepresentation::Dialect& dialect);
+
+			using DynamicCastHelperForDerived<SymbolType, CommonIntermediateRepresentation::Type>::IsInstance;
+		};
+	}
+
+	namespace HighLevelDialectOperationType
+	{
+		class SPACE_LANGUAGE_API TupleOperationType : public CommonIntermediateRepresentation::OperationType,
+													  public DynamicCastHelperForDerived<TupleOperationType, CommonIntermediateRepresentation::OperationType>,
+													  public CommonIntermediateRepresentation::Interfaces<TupleOperationType, CommonIntermediateRepresentation::InferReturnTypeOperationTypeInterface>
+		{
+		public:
+			TupleOperationType(CommonIntermediateRepresentation::Dialect& dialect);
+
+			virtual bool VerifyResults(const Vector<const CommonIntermediateRepresentation::ResultValue*>& results) const override;
+
+			virtual Optional<Vector<const CommonIntermediateRepresentation::Type*>> InferReturnTypes(const Vector<const CommonIntermediateRepresentation::Value*>& arguments) const override;
+
+			using DynamicCastHelperForDerived<TupleOperationType, CommonIntermediateRepresentation::OperationType>::IsInstance;
+		};
+
+		class SPACE_LANGUAGE_API SymbolOperationType : public CommonIntermediateRepresentation::OperationType,
+													   public DynamicCastHelperForDerived<SymbolOperationType, CommonIntermediateRepresentation::OperationType>,
+													   public CommonIntermediateRepresentation::Interfaces<SymbolOperationType, CommonIntermediateRepresentation::InferReturnTypeOperationTypeInterface>
+		{
+		public:
+			SymbolOperationType(CommonIntermediateRepresentation::Dialect& dialect);
+
+			virtual bool VerifyArguments(const Vector<const CommonIntermediateRepresentation::Value*>& arguments) const override;
+			virtual bool VerifyResults(const Vector<const CommonIntermediateRepresentation::ResultValue*>& results) const override;
+
+			virtual Optional<Vector<const CommonIntermediateRepresentation::Type*>> InferReturnTypes(const Vector<const CommonIntermediateRepresentation::Value*>& arguments) const override;
+
+			using DynamicCastHelperForDerived<SymbolOperationType, CommonIntermediateRepresentation::OperationType>::IsInstance;
+		};
+	}
 }
 
 SGE_DECLARE_TYPE_ID(SPACE_LANGUAGE_API, SpaceGameEngine::SpaceLanguage::SpaceMetaLanguage::HighLevelDialect);
+SGE_DECLARE_TYPE_ID(SPACE_LANGUAGE_API, SpaceGameEngine::SpaceLanguage::SpaceMetaLanguage::HighLevelDialectType::TupleType);
+SGE_DECLARE_TYPE_ID(SPACE_LANGUAGE_API, SpaceGameEngine::SpaceLanguage::SpaceMetaLanguage::HighLevelDialectType::SymbolType);
+SGE_DECLARE_TYPE_ID(SPACE_LANGUAGE_API, SpaceGameEngine::SpaceLanguage::SpaceMetaLanguage::HighLevelDialectOperationType::TupleOperationType);
+SGE_DECLARE_TYPE_ID(SPACE_LANGUAGE_API, SpaceGameEngine::SpaceLanguage::SpaceMetaLanguage::HighLevelDialectOperationType::SymbolOperationType);
 
 /*!
 @}
