@@ -1,0 +1,138 @@
+/*
+Copyright 2026 creatorlxd
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+#include "Dialect/ControlFlowDialect.h"
+#include "Dialect/BaseDialect.h"
+#include "Context.h"
+
+using namespace SpaceGameEngine;
+using namespace SpaceGameEngine::CommonIntermediateRepresentation;
+using namespace SpaceGameEngine::CommonIntermediateRepresentation::Dialects;
+
+ControlFlowDialect::ControlFlowDialect(Context& context)
+	: Dialect(SGE_STR("ControlFlow"), context)
+{
+	AddOperationType<ControlFlowDialectOperationType::IfOperationType>();
+	AddOperationType<ControlFlowDialectOperationType::YieldOperationType>();
+}
+
+SGE_DEFINE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::CommonIntermediateRepresentation::Dialects::ControlFlowDialect);
+
+ControlFlowDialectOperationType::IfOperationType::IfOperationType(Dialect& dialect)
+	: OperationType(SGE_STR("If"), dialect)
+{
+}
+
+bool ControlFlowDialectOperationType::IfOperationType::VerifyArguments(const Vector<const Value*>& arguments) const
+{
+	auto arguments_size = arguments.GetSize();
+	if (arguments_size != 2 && arguments_size != 3)
+		return false;
+
+	const auto pcondition_value = DynamicCast<ReferenceValue>(*arguments[0]);
+	if (!pcondition_value)
+		return false;
+	if (!BaseDialectType::BooleanType::IsInstance(pcondition_value->GetResultValue().GetType()))
+		return false;
+
+	const auto pthen_block_value = DynamicCast<BlockValue>(*arguments[1]);
+	if (!pthen_block_value)
+		return false;
+	if (!pthen_block_value->Verify())
+		return false;
+	auto then_block_yield_value_types = ControlFlowDialectOperationType::Detail::GetYieldValueTypesFromBlock(*pthen_block_value, GetBelongedDialect().GetBelongedContext());
+	if (then_block_yield_value_types.GetSize() == 0)
+		return false;
+
+	if (arguments_size == 3)	// have else
+	{
+		auto pelse_block_value = DynamicCast<BlockValue>(*arguments[2]);
+		if (!pelse_block_value)
+			return false;
+		if (!pelse_block_value->Verify())
+			return false;
+		auto else_block_yield_value_types = ControlFlowDialectOperationType::Detail::GetYieldValueTypesFromBlock(*pelse_block_value, GetBelongedDialect().GetBelongedContext());
+		if (else_block_yield_value_types.GetSize() == 0)
+			return false;
+		if (then_block_yield_value_types != else_block_yield_value_types)
+			return false;
+	}
+
+	return true;
+}
+
+bool ControlFlowDialectOperationType::IfOperationType::VerifyResults(const Vector<const ResultValue*>& results, const Vector<const Value*>& arguments) const
+{
+	auto then_block_yield_value_types = ControlFlowDialectOperationType::Detail::GetYieldValueTypesFromBlock(*DynamicCast<BlockValue>(*arguments[1]), GetBelongedDialect().GetBelongedContext());
+	if (results.GetSize() != then_block_yield_value_types.GetSize())
+		return false;
+	for (SizeType i = 0; i < results.GetSize(); ++i)
+	{
+		if (&results[i]->GetType() != then_block_yield_value_types[i])
+			return false;
+	}
+	return true;
+}
+
+SpaceGameEngine::Optional<SpaceGameEngine::Vector<const SpaceGameEngine::CommonIntermediateRepresentation::Type*>> ControlFlowDialectOperationType::IfOperationType::InferReturnTypes(const Vector<const Value*>& arguments) const
+{
+	return ControlFlowDialectOperationType::Detail::GetYieldValueTypesFromBlock(*DynamicCast<BlockValue>(*arguments[1]), GetBelongedDialect().GetBelongedContext());
+}
+
+SGE_DEFINE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::CommonIntermediateRepresentation::Dialects::ControlFlowDialectOperationType::IfOperationType);
+
+ControlFlowDialectOperationType::YieldOperationType::YieldOperationType(Dialect& dialect)
+	: OperationType(SGE_STR("Yield"), dialect)
+{
+}
+
+bool ControlFlowDialectOperationType::YieldOperationType::VerifyArguments(const Vector<const Value*>& arguments) const
+{
+	for (auto iter = arguments.GetConstBegin(); iter != arguments.GetConstEnd(); ++iter)
+	{
+		if (!ReferenceValue::IsInstance(**iter))
+			return false;
+	}
+	return true;
+}
+
+SGE_DEFINE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::CommonIntermediateRepresentation::Dialects::ControlFlowDialectOperationType::YieldOperationType);
+
+SpaceGameEngine::Vector<const SpaceGameEngine::CommonIntermediateRepresentation::Type*> ControlFlowDialectOperationType::Detail::GetYieldValueTypesFromBlock(const BlockValue& block, const Context& context)
+{
+	Vector<const Type*> result;
+	const auto& operations = block.GetOperations();
+	for (auto iter = operations.GetConstBegin(); iter != operations.GetConstEnd(); ++iter)
+	{
+		const auto& operation = *iter;
+		if (YieldOperationType::IsInstance(operation.GetOperationType()))
+		{
+			if (result.GetSize() != 0)
+				return Vector<const Type*>();	 // If there are multiple yield operations, return an empty vector.
+			if (operation.GetArgumentSize() == 0)
+				result.PushBack(&context.GetDialect<BaseDialect>().GetType<BaseDialectType::VoidType>());	 // If the yield operation has no argument, return a vector with a single VoidType.
+			else
+				for (SizeType i = 0; i < operation.GetArgumentSize(); ++i)
+				{
+					const auto preference_value = DynamicCast<ReferenceValue>(operation.GetArgument(i));
+					SGE_ASSERT(NullPointerError, preference_value);	   // The argument of yield operation should be ReferenceValue.
+					result.PushBack(&preference_value->GetResultValue().GetType());
+				}
+		}
+	}
+	if (result.GetSize() == 0)
+		result.PushBack(&context.GetDialect<BaseDialect>().GetType<BaseDialectType::VoidType>());	 // If there is no yield operation, return a vector with a single VoidType.
+	return result;
+}

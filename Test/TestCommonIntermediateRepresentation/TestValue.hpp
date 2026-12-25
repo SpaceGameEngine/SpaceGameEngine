@@ -38,6 +38,27 @@ public:
 SGE_DECLARE_TYPE_ID(, OperationTypeForTestValue);
 SGE_DEFINE_TYPE_ID(, OperationTypeForTestValue);
 
+class VerifyFailedOperationTypeForTestValue : public OperationType, public DynamicCastHelperForDerived<VerifyFailedOperationTypeForTestValue, OperationType>
+{
+public:
+	friend class Dialect;
+
+	inline VerifyFailedOperationTypeForTestValue(Dialect& dialect)
+		: OperationType(SGE_STR("VerifyFailedOperationTypeForTestValue"), dialect)
+	{
+	}
+
+	inline bool VerifyArguments(const Vector<const Value*>& arguments) const override
+	{
+		return arguments.GetSize() == 1;
+	}
+
+	using DynamicCastHelperForDerived<VerifyFailedOperationTypeForTestValue, OperationType>::IsInstance;
+};
+
+SGE_DECLARE_TYPE_ID(, VerifyFailedOperationTypeForTestValue);
+SGE_DEFINE_TYPE_ID(, VerifyFailedOperationTypeForTestValue);
+
 class TypeForTestValue : public Type, public DynamicCastHelperForDerived<TypeForTestValue, Type>
 {
 public:
@@ -63,6 +84,7 @@ public:
 		: Dialect(SGE_STR("DialectForTestValue"), context)
 	{
 		AddOperationType<OperationTypeForTestValue>();
+		AddOperationType<VerifyFailedOperationTypeForTestValue>();
 		AddType<TypeForTestValue>();
 	}
 
@@ -168,37 +190,37 @@ TEST(ResultValue, ReferenceManagementTest)
 
 	{
 		ReferenceValue ref1(result);
-		ASSERT_EQ(ref1.GetResultValue(), &result);
+		ASSERT_EQ(&ref1.GetResultValue(), &result);
 		ASSERT_EQ(result.GetFirstReference(), &ref1);
-		ASSERT_EQ(ref1.GetPrevious(), &ref1);
-		ASSERT_EQ(ref1.GetNext(), &ref1);
+		ASSERT_EQ(&ref1.GetPrevious(), &ref1);
+		ASSERT_EQ(&ref1.GetNext(), &ref1);
 
 		ReferenceValue ref2(result);
-		ASSERT_EQ(ref2.GetResultValue(), &result);
+		ASSERT_EQ(&ref2.GetResultValue(), &result);
 		ASSERT_EQ(result.GetFirstReference(), &ref1);
-		ASSERT_EQ(ref1.GetNext(), &ref2);
-		ASSERT_EQ(ref1.GetPrevious(), &ref2);
-		ASSERT_EQ(ref2.GetPrevious(), &ref1);
-		ASSERT_EQ(ref2.GetNext(), &ref1);
+		ASSERT_EQ(&ref1.GetNext(), &ref2);
+		ASSERT_EQ(&ref1.GetPrevious(), &ref2);
+		ASSERT_EQ(&ref2.GetPrevious(), &ref1);
+		ASSERT_EQ(&ref2.GetNext(), &ref1);
 
 		{
 			ReferenceValue ref3(result);
-			ASSERT_EQ(ref3.GetResultValue(), &result);
+			ASSERT_EQ(&ref3.GetResultValue(), &result);
 			ASSERT_EQ(result.GetFirstReference(), &ref1);
-			ASSERT_EQ(ref1.GetNext(), &ref2);
-			ASSERT_EQ(ref1.GetPrevious(), &ref3);
-			ASSERT_EQ(ref2.GetPrevious(), &ref1);
-			ASSERT_EQ(ref2.GetNext(), &ref3);
-			ASSERT_EQ(ref3.GetPrevious(), &ref2);
-			ASSERT_EQ(ref3.GetNext(), &ref1);
+			ASSERT_EQ(&ref1.GetNext(), &ref2);
+			ASSERT_EQ(&ref1.GetPrevious(), &ref3);
+			ASSERT_EQ(&ref2.GetPrevious(), &ref1);
+			ASSERT_EQ(&ref2.GetNext(), &ref3);
+			ASSERT_EQ(&ref3.GetPrevious(), &ref2);
+			ASSERT_EQ(&ref3.GetNext(), &ref1);
 		}
 
-		ASSERT_EQ(ref2.GetResultValue(), &result);
+		ASSERT_EQ(&ref2.GetResultValue(), &result);
 		ASSERT_EQ(result.GetFirstReference(), &ref1);
-		ASSERT_EQ(ref1.GetNext(), &ref2);
-		ASSERT_EQ(ref1.GetPrevious(), &ref2);
-		ASSERT_EQ(ref2.GetPrevious(), &ref1);
-		ASSERT_EQ(ref2.GetNext(), &ref1);
+		ASSERT_EQ(&ref1.GetNext(), &ref2);
+		ASSERT_EQ(&ref1.GetPrevious(), &ref2);
+		ASSERT_EQ(&ref2.GetPrevious(), &ref1);
+		ASSERT_EQ(&ref2.GetNext(), &ref1);
 	}
 
 	ASSERT_EQ(result.GetFirstReference(), nullptr);
@@ -424,6 +446,29 @@ TEST(BlockValue, GetOperationsTest)
 	ASSERT_EQ(op2.GetBelongedBlock(), &block_value_with_ops);
 }
 
+TEST(BlockValue, VerifyTest)
+{
+	Context context;
+	OperationType& operation_type = GetOperationTypeForTestValue(context);
+	OperationType& verify_failed_operation_type = GetDialectForTestValue(context).GetOperationType<VerifyFailedOperationTypeForTestValue>();
+
+	BlockValue empty_block_value(List<Operation>{});
+	ASSERT_TRUE(empty_block_value.Verify());
+
+	List<Operation> valid_operations;
+	valid_operations.EmplaceBack(OperationBuilder(operation_type).Build());
+	valid_operations.EmplaceBack(OperationBuilder(verify_failed_operation_type).AddArgument<IntegerValue>(1).Build());
+	BlockValue valid_block_value(std::move(valid_operations));
+	ASSERT_TRUE(valid_block_value.Verify());
+
+	List<Operation> invalid_operations;
+	invalid_operations.EmplaceBack(OperationBuilder(verify_failed_operation_type).AddArgument<IntegerValue>(1).Build());
+	invalid_operations.EmplaceBack(OperationBuilder(verify_failed_operation_type).Build());
+	invalid_operations.EmplaceBack(OperationBuilder(operation_type).Build());
+	BlockValue invalid_block_value(std::move(invalid_operations));
+	ASSERT_FALSE(invalid_block_value.Verify());
+}
+
 TEST(BlockValue, DynamicCastTest)
 {
 	BlockValue block_value(List<Operation>{});
@@ -615,4 +660,35 @@ TEST(ListValue, GetTypeIdTest)
 	ListValue list_value(Vector<const Value*>{});
 
 	ASSERT_EQ(list_value.GetTypeId(), GetTypeId<ListValue>());
+}
+
+TEST(IsLiteralValue, Test)
+{
+	Context context;
+
+	IntegerValue int_value(1);
+	FloatValue float_value(1.0f);
+	DoubleValue double_value(1.0);
+	BooleanValue bool_value(true);
+	StringValue string_value(SGE_STR("test"));
+	ASSERT_TRUE(IsLiteralValue(int_value));
+	ASSERT_TRUE(IsLiteralValue(float_value));
+	ASSERT_TRUE(IsLiteralValue(double_value));
+	ASSERT_TRUE(IsLiteralValue(bool_value));
+	ASSERT_TRUE(IsLiteralValue(string_value));
+
+	Value value;
+	ResultValue result(GetTypeForTestValue(context));
+	ReferenceValue ref(result);
+	TypeValue type_value(GetTypeForTestValue(context));
+	OperationTypeValue operation_type_value(GetOperationTypeForTestValue(context));
+	BlockValue block_value(List<Operation>{});
+	ListValue list_value(Vector<const Value*>{});
+	ASSERT_FALSE(IsLiteralValue(value));
+	ASSERT_FALSE(IsLiteralValue(result));
+	ASSERT_FALSE(IsLiteralValue(ref));
+	ASSERT_FALSE(IsLiteralValue(type_value));
+	ASSERT_FALSE(IsLiteralValue(operation_type_value));
+	ASSERT_FALSE(IsLiteralValue(block_value));
+	ASSERT_FALSE(IsLiteralValue(list_value));
 }

@@ -84,9 +84,9 @@ namespace SpaceGameEngine::CommonIntermediateRepresentation
 		ReferenceValue(ResultValue& resultValue);
 		virtual ~ReferenceValue();
 
-		const ResultValue* GetResultValue() const;
-		const ReferenceValue* GetPrevious() const;
-		const ReferenceValue* GetNext() const;
+		const ResultValue& GetResultValue() const;
+		const ReferenceValue& GetPrevious() const;
+		const ReferenceValue& GetNext() const;
 
 		using DynamicCastHelperForDerived<ReferenceValue, Value>::IsInstance;
 
@@ -138,6 +138,8 @@ namespace SpaceGameEngine::CommonIntermediateRepresentation
 
 		List<Operation>& GetOperations();
 		const List<Operation>& GetOperations() const;
+
+		bool Verify() const;
 
 		using DynamicCastHelperForDerived<BlockValue, Value>::IsInstance;
 
@@ -232,6 +234,8 @@ namespace SpaceGameEngine::CommonIntermediateRepresentation
 	private:
 		Vector<const Value*> m_Content;
 	};
+
+	COMMON_INTERMEDIATE_REPRESENTATION_API bool IsLiteralValue(const Value& value);
 }
 
 SGE_DECLARE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::CommonIntermediateRepresentation::Value);

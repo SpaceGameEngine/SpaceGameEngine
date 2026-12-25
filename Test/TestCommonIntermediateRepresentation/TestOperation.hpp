@@ -162,7 +162,7 @@ public:
 		return arguments.GetSize() == 1;
 	}
 
-	inline bool VerifyResults(const Vector<const ResultValue*>& results) const override
+	inline bool VerifyResults(const Vector<const ResultValue*>& results, const Vector<const Value*>& arguments) const override
 	{
 		return results.GetSize() == 1;
 	}
@@ -172,6 +172,28 @@ public:
 
 SGE_DECLARE_TYPE_ID(, VerifyFailedOperationTypeForTestOperation);
 SGE_DEFINE_TYPE_ID(, VerifyFailedOperationTypeForTestOperation);
+
+// results are valid only when there is one result per argument
+class ArgumentsDependentVerifyResultsOperationTypeForTestOperation : public OperationType, public DynamicCastHelperForDerived<ArgumentsDependentVerifyResultsOperationTypeForTestOperation, OperationType>
+{
+public:
+	friend class Dialect;
+
+	inline ArgumentsDependentVerifyResultsOperationTypeForTestOperation(Dialect& dialect)
+		: OperationType(SGE_STR("ArgumentsDependentVerifyResultsOperationTypeForTestOperation"), dialect)
+	{
+	}
+
+	inline bool VerifyResults(const Vector<const ResultValue*>& results, const Vector<const Value*>& arguments) const override
+	{
+		return results.GetSize() == arguments.GetSize();
+	}
+
+	using DynamicCastHelperForDerived<ArgumentsDependentVerifyResultsOperationTypeForTestOperation, OperationType>::IsInstance;
+};
+
+SGE_DECLARE_TYPE_ID(, ArgumentsDependentVerifyResultsOperationTypeForTestOperation);
+SGE_DEFINE_TYPE_ID(, ArgumentsDependentVerifyResultsOperationTypeForTestOperation);
 
 class InferReturnTypeOperationTypeForTestOperation : public OperationType, public Interfaces<InferReturnTypeOperationTypeForTestOperation, InferReturnTypeOperationTypeInterface>, public DynamicCastHelperForDerived<InferReturnTypeOperationTypeForTestOperation, OperationType>
 {
@@ -211,6 +233,7 @@ public:
 	{
 		AddOperationType<OperationType1ForTestOperationType>();
 		AddOperationType<VerifyFailedOperationTypeForTestOperation>();
+		AddOperationType<ArgumentsDependentVerifyResultsOperationTypeForTestOperation>();
 		AddOperationType<InferReturnTypeOperationTypeForTestOperation>();
 		AddType<TypeForTestOperation>();
 	}
@@ -579,4 +602,22 @@ TEST(Operation, VerifyTest)
 
 	Operation op4 = OperationBuilder(operation_type).AddArgument<IntegerValue>(1).AddArgument<BooleanValue>(true).AddResult(type).Build();
 	ASSERT_FALSE(op4.Verify());
+
+	// the arguments should be passed to VerifyResults
+	OperationType& arguments_dependent_operation_type = dialect.GetOperationType<ArgumentsDependentVerifyResultsOperationTypeForTestOperation>();
+
+	Operation op5 = OperationBuilder(arguments_dependent_operation_type).Build();
+	ASSERT_TRUE(op5.Verify());
+
+	Operation op6 = OperationBuilder(arguments_dependent_operation_type).AddArgument<IntegerValue>(1).AddResult(type).Build();
+	ASSERT_TRUE(op6.Verify());
+
+	Operation op7 = OperationBuilder(arguments_dependent_operation_type).AddArgument<IntegerValue>(1).AddArgument<BooleanValue>(true).AddResult(type).AddResult(type).Build();
+	ASSERT_TRUE(op7.Verify());
+
+	Operation op8 = OperationBuilder(arguments_dependent_operation_type).AddArgument<IntegerValue>(1).AddArgument<BooleanValue>(true).AddResult(type).Build();
+	ASSERT_FALSE(op8.Verify());
+
+	Operation op9 = OperationBuilder(arguments_dependent_operation_type).AddResult(type).Build();
+	ASSERT_FALSE(op9.Verify());
 }

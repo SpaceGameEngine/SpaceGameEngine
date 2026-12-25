@@ -160,6 +160,10 @@
     <ClInclude Include="Public\CommonIntermediateRepresentationAPI.h" />
     <ClInclude Include="Public\Context.h" />
     <ClInclude Include="Public\Dialect.h" />
+    <ClInclude Include="Public\Dialect\BaseDialect.h" />
+    <ClInclude Include="Public\Dialect\ControlFlowDialect.h" />
+    <ClInclude Include="Public\Dialect\FunctionDialect.h" />
+    <ClInclude Include="Public\Dialect\MathDialect.h" />
     <ClInclude Include="Public\Interface.h" />
     <ClInclude Include="Public\Operation.h" />
     <ClInclude Include="Public\Pass.h" />
@@ -173,6 +177,10 @@
     <ClCompile Include="Private\CommonIntermediateRepresentationModule.cpp" />
     <ClCompile Include="Private\Context.cpp" />
     <ClCompile Include="Private\Dialect.cpp" />
+    <ClCompile Include="Private\Dialect\BaseDialect.cpp" />
+    <ClCompile Include="Private\Dialect\ControlFlowDialect.cpp" />
+    <ClCompile Include="Private\Dialect\FunctionDialect.cpp" />
+    <ClCompile Include="Private\Dialect\MathDialect.cpp" />
     <ClCompile Include="Private\Interface.cpp" />
     <ClCompile Include="Private\Logger.cpp" />
     <ClCompile Include="Private\Operation.cpp" />

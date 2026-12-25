@@ -49,7 +49,7 @@ bool OperationType::VerifyArguments(const Vector<const Value*>& arguments) const
 	return true;
 }
 
-bool OperationType::VerifyResults(const Vector<const ResultValue*>& results) const
+bool OperationType::VerifyResults(const Vector<const ResultValue*>& results, const Vector<const Value*>& arguments) const
 {
 	return true;
 }
@@ -131,7 +131,7 @@ const ResultValue& Operation::GetResult(SizeType index) const
 
 bool Operation::Verify() const
 {
-	return m_OperationType->VerifyArguments(m_Arguments) && m_OperationType->VerifyResults(m_Results);
+	return m_OperationType->VerifyArguments(m_Arguments) && m_OperationType->VerifyResults(m_Results, m_Arguments);
 }
 
 const SpaceGameEngine::CommonIntermediateRepresentation::DictionaryAttribute& Operation::GetAttributes() const

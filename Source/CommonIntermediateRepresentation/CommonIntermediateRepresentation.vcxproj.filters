@@ -13,6 +13,12 @@
     <Filter Include="Public\Assembler">
       <UniqueIdentifier>{61e3218a-aaa2-4b4b-9e42-520fc2e6f97a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Public\Dialect">
+      <UniqueIdentifier>{a4a3985f-3703-4cfd-8ad5-88fc0bd58291}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Private\Dialect">
+      <UniqueIdentifier>{c0e95c39-8d53-40f2-bdf5-94302808af45}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Public\CommonIntermediateRepresentationAPI.h">
@@ -57,6 +63,18 @@
     <ClInclude Include="Public\Interface.h">
       <Filter>Public</Filter>
     </ClInclude>
+    <ClInclude Include="Public\Dialect\ControlFlowDialect.h">
+      <Filter>Public\Dialect</Filter>
+    </ClInclude>
+    <ClInclude Include="Public\Dialect\FunctionDialect.h">
+      <Filter>Public\Dialect</Filter>
+    </ClInclude>
+    <ClInclude Include="Public\Dialect\MathDialect.h">
+      <Filter>Public\Dialect</Filter>
+    </ClInclude>
+    <ClInclude Include="Public\Dialect\BaseDialect.h">
+      <Filter>Public\Dialect</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Private\CommonIntermediateRepresentationModule.cpp">
@@ -94,6 +112,18 @@
     </ClCompile>
     <ClCompile Include="Private\Interface.cpp">
       <Filter>Private</Filter>
+    </ClCompile>
+    <ClCompile Include="Private\Dialect\ControlFlowDialect.cpp">
+      <Filter>Private\Dialect</Filter>
+    </ClCompile>
+    <ClCompile Include="Private\Dialect\FunctionDialect.cpp">
+      <Filter>Private\Dialect</Filter>
+    </ClCompile>
+    <ClCompile Include="Private\Dialect\MathDialect.cpp">
+      <Filter>Private\Dialect</Filter>
+    </ClCompile>
+    <ClCompile Include="Private\Dialect\BaseDialect.cpp">
+      <Filter>Private\Dialect</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

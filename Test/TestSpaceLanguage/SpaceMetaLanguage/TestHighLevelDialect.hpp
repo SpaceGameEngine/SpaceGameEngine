@@ -15,6 +15,7 @@ limitations under the License.
 */
 #pragma once
 #include "SpaceMetaLanguage/HighLevelDialect.h"
+#include "Dialect/BaseDialect.h"
 #include "Context.h"
 #include "Value.h"
 #include "gtest/gtest.h"
@@ -121,15 +122,42 @@ TEST(TupleOperationType, VerifyArgumentsTest)
 {
 	Context context;
 	HighLevelDialect& dialect = context.AddDialect<HighLevelDialect>();
+	Dialects::BaseDialect& base_dialect = context.AddDialect<Dialects::BaseDialect>();
 	const OperationType& tuple_operation_type = dialect.GetOperationType<HighLevelDialectOperationType::TupleOperationType>();
+	Type& tuple_type = dialect.GetType<HighLevelDialectType::TupleType>();
+	const Type& symbol_type = dialect.GetType<HighLevelDialectType::SymbolType>();
+	const Type& boolean_type = base_dialect.GetType<Dialects::BaseDialectType::BooleanType>();
 
 	IntegerValue integer_value(1);
+	FloatValue float_value(1.0f);
+	DoubleValue double_value(1.0);
 	StringValue string_value(SGE_STR("test"));
 	BooleanValue boolean_value(true);
 
+	ResultValue tuple_result(tuple_type);
+	ResultValue symbol_result(symbol_type);
+	ResultValue boolean_result(boolean_type);
+	ReferenceValue tuple_reference(tuple_result);
+	ReferenceValue symbol_reference(symbol_result);
+	ReferenceValue boolean_reference(boolean_result);
+
+	TypeValue type_value(tuple_type);
+	BlockValue block_value(List<Operation>{});
+	ListValue list_value(Vector<const Value*>{});
+
 	ASSERT_TRUE(tuple_operation_type.VerifyArguments(Vector<const Value*>()));
 	ASSERT_TRUE(tuple_operation_type.VerifyArguments(Vector<const Value*>({&integer_value})));
-	ASSERT_TRUE(tuple_operation_type.VerifyArguments(Vector<const Value*>({&integer_value, &string_value, &boolean_value})));
+	ASSERT_TRUE(tuple_operation_type.VerifyArguments(Vector<const Value*>({&integer_value, &float_value, &double_value, &string_value, &boolean_value})));
+	ASSERT_TRUE(tuple_operation_type.VerifyArguments(Vector<const Value*>({&tuple_reference})));
+	ASSERT_TRUE(tuple_operation_type.VerifyArguments(Vector<const Value*>({&symbol_reference})));
+	ASSERT_TRUE(tuple_operation_type.VerifyArguments(Vector<const Value*>({&integer_value, &tuple_reference, &symbol_reference, &string_value})));
+
+	ASSERT_FALSE(tuple_operation_type.VerifyArguments(Vector<const Value*>({&boolean_reference})));
+	ASSERT_FALSE(tuple_operation_type.VerifyArguments(Vector<const Value*>({&tuple_reference, &boolean_reference})));
+	ASSERT_FALSE(tuple_operation_type.VerifyArguments(Vector<const Value*>({&tuple_result})));
+	ASSERT_FALSE(tuple_operation_type.VerifyArguments(Vector<const Value*>({&type_value})));
+	ASSERT_FALSE(tuple_operation_type.VerifyArguments(Vector<const Value*>({&block_value})));
+	ASSERT_FALSE(tuple_operation_type.VerifyArguments(Vector<const Value*>({&integer_value, &list_value})));
 }
 
 TEST(TupleOperationType, VerifyResultsTest)
@@ -144,20 +172,34 @@ TEST(TupleOperationType, VerifyResultsTest)
 	ResultValue tuple_result2(tuple_type);
 	ResultValue symbol_result(symbol_type);
 
-	ASSERT_TRUE(tuple_operation_type.VerifyResults(Vector<const ResultValue*>({&tuple_result1})));
-	ASSERT_FALSE(tuple_operation_type.VerifyResults(Vector<const ResultValue*>()));
-	ASSERT_FALSE(tuple_operation_type.VerifyResults(Vector<const ResultValue*>({&symbol_result})));
-	ASSERT_FALSE(tuple_operation_type.VerifyResults(Vector<const ResultValue*>({&tuple_result1, &tuple_result2})));
-	ASSERT_FALSE(tuple_operation_type.VerifyResults(Vector<const ResultValue*>({&tuple_result1, &symbol_result})));
+	const Vector<const Value*> empty_arguments;
+	ASSERT_TRUE(tuple_operation_type.VerifyResults(Vector<const ResultValue*>({&tuple_result1}), empty_arguments));
+	ASSERT_FALSE(tuple_operation_type.VerifyResults(Vector<const ResultValue*>(), empty_arguments));
+	ASSERT_FALSE(tuple_operation_type.VerifyResults(Vector<const ResultValue*>({&symbol_result}), empty_arguments));
+	ASSERT_FALSE(tuple_operation_type.VerifyResults(Vector<const ResultValue*>({&tuple_result1, &tuple_result2}), empty_arguments));
+	ASSERT_FALSE(tuple_operation_type.VerifyResults(Vector<const ResultValue*>({&tuple_result1, &symbol_result}), empty_arguments));
+
+	IntegerValue integer_value(1);
+	ReferenceValue tuple_reference(tuple_result2);
+	const Vector<const Value*> arguments({&integer_value, &tuple_reference});
+	ASSERT_TRUE(tuple_operation_type.VerifyResults(Vector<const ResultValue*>({&tuple_result1}), arguments));
+	ASSERT_FALSE(tuple_operation_type.VerifyResults(Vector<const ResultValue*>(), arguments));
+	ASSERT_FALSE(tuple_operation_type.VerifyResults(Vector<const ResultValue*>({&symbol_result}), arguments));
 }
 
 TEST(TupleOperationType, BuildOperationTest)
 {
 	Context context;
 	HighLevelDialect& dialect = context.AddDialect<HighLevelDialect>();
+	Dialects::BaseDialect& base_dialect = context.AddDialect<Dialects::BaseDialect>();
 	OperationType& tuple_operation_type = dialect.GetOperationType<HighLevelDialectOperationType::TupleOperationType>();
 	const Type& tuple_type = dialect.GetType<HighLevelDialectType::TupleType>();
 	const Type& symbol_type = dialect.GetType<HighLevelDialectType::SymbolType>();
+	const Type& boolean_type = base_dialect.GetType<Dialects::BaseDialectType::BooleanType>();
+
+	ResultValue tuple_result(tuple_type);
+	ResultValue symbol_result(symbol_type);
+	ResultValue boolean_result(boolean_type);
 
 	Operation empty_op = OperationBuilder(tuple_operation_type).InferReturnValues().Build();
 	ASSERT_EQ(&empty_op.GetOperationType(), &tuple_operation_type);
@@ -183,6 +225,26 @@ TEST(TupleOperationType, BuildOperationTest)
 	Operation extra_result_op = OperationBuilder(tuple_operation_type).AddResult(tuple_type).InferReturnValues().Build();
 	ASSERT_EQ(extra_result_op.GetResultSize(), 2);
 	ASSERT_FALSE(extra_result_op.Verify());
+
+	Operation nested_op = OperationBuilder(tuple_operation_type)
+							  .AddArgument<IntegerValue>(1)
+							  .AddArgument<ReferenceValue>(tuple_result)
+							  .AddArgument<ReferenceValue>(symbol_result)
+							  .InferReturnValues()
+							  .Build();
+	ASSERT_EQ(nested_op.GetArgumentSize(), 3);
+	ASSERT_EQ(&DynamicCast<const ReferenceValue>(nested_op.GetArgument(1))->GetResultValue(), &tuple_result);
+	ASSERT_EQ(&DynamicCast<const ReferenceValue>(nested_op.GetArgument(2))->GetResultValue(), &symbol_result);
+	ASSERT_EQ(nested_op.GetResultSize(), 1);
+	ASSERT_EQ(&nested_op.GetResult(0).GetType(), &tuple_type);
+	ASSERT_TRUE(nested_op.Verify());
+
+	Operation wrong_reference_op = OperationBuilder(tuple_operation_type).AddArgument<ReferenceValue>(boolean_result).InferReturnValues().Build();
+	ASSERT_EQ(wrong_reference_op.GetResultSize(), 1);
+	ASSERT_FALSE(wrong_reference_op.Verify());
+
+	Operation wrong_argument_op = OperationBuilder(tuple_operation_type).AddArgument<BlockValue>(List<Operation>{}).InferReturnValues().Build();
+	ASSERT_FALSE(wrong_argument_op.Verify());
 }
 
 TEST(SymbolOperationType, InferReturnTypesTest)
@@ -238,11 +300,13 @@ TEST(SymbolOperationType, VerifyResultsTest)
 	ResultValue symbol_result2(symbol_type);
 	ResultValue tuple_result(tuple_type);
 
-	ASSERT_TRUE(symbol_operation_type.VerifyResults(Vector<const ResultValue*>({&symbol_result1})));
-	ASSERT_FALSE(symbol_operation_type.VerifyResults(Vector<const ResultValue*>()));
-	ASSERT_FALSE(symbol_operation_type.VerifyResults(Vector<const ResultValue*>({&tuple_result})));
-	ASSERT_FALSE(symbol_operation_type.VerifyResults(Vector<const ResultValue*>({&symbol_result1, &symbol_result2})));
-	ASSERT_FALSE(symbol_operation_type.VerifyResults(Vector<const ResultValue*>({&symbol_result1, &tuple_result})));
+	StringValue string_value(SGE_STR("symbol"));
+	const Vector<const Value*> arguments({&string_value});
+	ASSERT_TRUE(symbol_operation_type.VerifyResults(Vector<const ResultValue*>({&symbol_result1}), arguments));
+	ASSERT_FALSE(symbol_operation_type.VerifyResults(Vector<const ResultValue*>(), arguments));
+	ASSERT_FALSE(symbol_operation_type.VerifyResults(Vector<const ResultValue*>({&tuple_result}), arguments));
+	ASSERT_FALSE(symbol_operation_type.VerifyResults(Vector<const ResultValue*>({&symbol_result1, &symbol_result2}), arguments));
+	ASSERT_FALSE(symbol_operation_type.VerifyResults(Vector<const ResultValue*>({&symbol_result1, &tuple_result}), arguments));
 }
 
 TEST(SymbolOperationType, BuildOperationTest)

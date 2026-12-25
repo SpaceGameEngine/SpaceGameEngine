@@ -115,19 +115,19 @@ ReferenceValue::~ReferenceValue()
 	SGE_CHECK(ReferenceNotFoundError, m_ResultValue->RemoveReference(*this));
 }
 
-const SpaceGameEngine::CommonIntermediateRepresentation::ResultValue* ReferenceValue::GetResultValue() const
+const SpaceGameEngine::CommonIntermediateRepresentation::ResultValue& ReferenceValue::GetResultValue() const
 {
-	return m_ResultValue;
+	return *m_ResultValue;
 }
 
-const SpaceGameEngine::CommonIntermediateRepresentation::ReferenceValue* ReferenceValue::GetPrevious() const
+const SpaceGameEngine::CommonIntermediateRepresentation::ReferenceValue& ReferenceValue::GetPrevious() const
 {
-	return m_Previous;
+	return *m_Previous;
 }
 
-const SpaceGameEngine::CommonIntermediateRepresentation::ReferenceValue* ReferenceValue::GetNext() const
+const SpaceGameEngine::CommonIntermediateRepresentation::ReferenceValue& ReferenceValue::GetNext() const
 {
-	return m_Next;
+	return *m_Next;
 }
 
 SGE_DEFINE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::CommonIntermediateRepresentation::ReferenceValue);
@@ -188,6 +188,16 @@ List<Operation>& BlockValue::GetOperations()
 const List<Operation>& BlockValue::GetOperations() const
 {
 	return m_Operations;
+}
+
+bool BlockValue::Verify() const
+{
+	for (auto iter = m_Operations.GetConstBegin(); iter != m_Operations.GetConstEnd(); ++iter)
+	{
+		if (!iter->Verify())
+			return false;
+	}
+	return true;
 }
 
 SGE_DEFINE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::CommonIntermediateRepresentation::BlockValue);
@@ -300,3 +310,12 @@ void ListValue::SetBelongedOperation(Operation& operation)
 }
 
 SGE_DEFINE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::CommonIntermediateRepresentation::ListValue);
+
+bool SpaceGameEngine::CommonIntermediateRepresentation::IsLiteralValue(const Value& value)
+{
+	return IntegerValue::IsInstance(value) ||
+		   FloatValue::IsInstance(value) ||
+		   DoubleValue::IsInstance(value) ||
+		   BooleanValue::IsInstance(value) ||
+		   StringValue::IsInstance(value);
+}

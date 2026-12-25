@@ -7,6 +7,9 @@
     <Filter Include="Assembler">
       <UniqueIdentifier>{48d9ced1-7991-4514-a2e5-b4b12d2ae2e6}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Dialect">
+      <UniqueIdentifier>{a3656d4e-da81-4447-a1ba-03f3099af45d}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Assembler\TestLexer.hpp">
@@ -23,5 +26,17 @@
     <ClInclude Include="TestType.hpp" />
     <ClInclude Include="TestAttribute.hpp" />
     <ClInclude Include="TestInterface.hpp" />
+    <ClInclude Include="Dialect\TestControlFlowDialect.hpp">
+      <Filter>Dialect</Filter>
+    </ClInclude>
+    <ClInclude Include="Dialect\TestFunctionDialect.hpp">
+      <Filter>Dialect</Filter>
+    </ClInclude>
+    <ClInclude Include="Dialect\TestMathDialect.hpp">
+      <Filter>Dialect</Filter>
+    </ClInclude>
+    <ClInclude Include="Dialect\TestBaseDialect.hpp">
+      <Filter>Dialect</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

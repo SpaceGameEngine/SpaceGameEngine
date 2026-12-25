@@ -27,6 +27,10 @@ limitations under the License.
 #include "TestPass.hpp"
 #include "Assembler/TestLexer.hpp"
 #include "Assembler/TestParser.hpp"
+#include "Dialect/TestBaseDialect.hpp"
+#include "Dialect/TestControlFlowDialect.hpp"
+#include "Dialect/TestFunctionDialect.hpp"
+#include "Dialect/TestMathDialect.hpp"
 
 SpaceGameEngine::Bootstrap bootstrap;
 

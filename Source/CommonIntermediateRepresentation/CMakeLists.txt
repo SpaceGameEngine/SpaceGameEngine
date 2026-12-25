@@ -11,6 +11,10 @@ add_library(CommonIntermediateRepresentation SHARED
         Private/Pass.cpp
         Private/Assembler/Lexer.cpp
         Private/Assembler/Parser.cpp
+        Private/Dialect/BaseDialect.cpp
+        Private/Dialect/ControlFlowDialect.cpp
+        Private/Dialect/FunctionDialect.cpp
+        Private/Dialect/MathDialect.cpp
         )
 target_compile_definitions(CommonIntermediateRepresentation PRIVATE COMMON_INTERMEDIATE_REPRESENTATION_EXPORTS)
 target_include_directories(CommonIntermediateRepresentation PUBLIC Public)

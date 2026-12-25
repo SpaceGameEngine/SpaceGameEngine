@@ -49,9 +49,26 @@ HighLevelDialectOperationType::TupleOperationType::TupleOperationType(CommonInte
 {
 }
 
-bool HighLevelDialectOperationType::TupleOperationType::VerifyResults(const Vector<const CommonIntermediateRepresentation::ResultValue*>& results) const
+bool HighLevelDialectOperationType::TupleOperationType::VerifyArguments(const Vector<const CommonIntermediateRepresentation::Value*>& arguments) const
 {
-	return results.GetSize() == 1 && &results[0]->GetType() == &GetBelongedDialect().GetType<HighLevelDialectType::TupleType>();
+	for (auto iter = arguments.GetConstBegin(); iter != arguments.GetConstEnd(); ++iter)
+	{
+		const auto& argument = **iter;
+		if (IsLiteralValue(argument))
+			continue;
+		const auto preference_value = DynamicCast<CommonIntermediateRepresentation::ReferenceValue>(argument);
+		if (!preference_value)
+			return false;
+		const auto& argument_type = preference_value->GetResultValue().GetType();
+		if ((!HighLevelDialectType::TupleType::IsInstance(argument_type)) && (!HighLevelDialectType::SymbolType::IsInstance(argument_type)))
+			return false;
+	}
+	return true;
+}
+
+bool HighLevelDialectOperationType::TupleOperationType::VerifyResults(const Vector<const CommonIntermediateRepresentation::ResultValue*>& results, const Vector<const CommonIntermediateRepresentation::Value*>& arguments) const
+{
+	return results.GetSize() == 1 && HighLevelDialectType::TupleType::IsInstance(results[0]->GetType());
 }
 
 SpaceGameEngine::Optional<SpaceGameEngine::Vector<const SpaceGameEngine::CommonIntermediateRepresentation::Type*>> HighLevelDialectOperationType::TupleOperationType::InferReturnTypes(const Vector<const CommonIntermediateRepresentation::Value*>& arguments) const
@@ -78,9 +95,9 @@ bool HighLevelDialectOperationType::SymbolOperationType::VerifyArguments(const V
 	return true;
 }
 
-bool HighLevelDialectOperationType::SymbolOperationType::VerifyResults(const Vector<const CommonIntermediateRepresentation::ResultValue*>& results) const
+bool HighLevelDialectOperationType::SymbolOperationType::VerifyResults(const Vector<const CommonIntermediateRepresentation::ResultValue*>& results, const Vector<const CommonIntermediateRepresentation::Value*>& arguments) const
 {
-	return results.GetSize() == 1 && &results[0]->GetType() == &GetBelongedDialect().GetType<HighLevelDialectType::SymbolType>();
+	return results.GetSize() == 1 && HighLevelDialectType::SymbolType::IsInstance(results[0]->GetType());
 }
 
 SpaceGameEngine::Optional<SpaceGameEngine::Vector<const SpaceGameEngine::CommonIntermediateRepresentation::Type*>> HighLevelDialectOperationType::SymbolOperationType::InferReturnTypes(const Vector<const CommonIntermediateRepresentation::Value*>& arguments) const

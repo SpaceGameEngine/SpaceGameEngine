@@ -161,6 +161,10 @@
   <ItemGroup>
     <ClInclude Include="Assembler\TestLexer.hpp" />
     <ClInclude Include="Assembler\TestParser.hpp" />
+    <ClInclude Include="Dialect\TestBaseDialect.hpp" />
+    <ClInclude Include="Dialect\TestControlFlowDialect.hpp" />
+    <ClInclude Include="Dialect\TestFunctionDialect.hpp" />
+    <ClInclude Include="Dialect\TestMathDialect.hpp" />
     <ClInclude Include="TestAttribute.hpp" />
     <ClInclude Include="TestContext.hpp" />
     <ClInclude Include="TestDialect.hpp" />

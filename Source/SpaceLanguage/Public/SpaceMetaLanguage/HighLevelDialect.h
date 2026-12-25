@@ -61,7 +61,11 @@ namespace SpaceGameEngine::SpaceLanguage::SpaceMetaLanguage
 		public:
 			TupleOperationType(CommonIntermediateRepresentation::Dialect& dialect);
 
-			virtual bool VerifyResults(const Vector<const CommonIntermediateRepresentation::ResultValue*>& results) const override;
+			/*!
+			@brief All arguments should be the LiteralValue or ReferenceValue whose result type is the TupleType or SymbolType.
+			*/
+			virtual bool VerifyArguments(const Vector<const CommonIntermediateRepresentation::Value*>& arguments) const override;
+			virtual bool VerifyResults(const Vector<const CommonIntermediateRepresentation::ResultValue*>& results, const Vector<const CommonIntermediateRepresentation::Value*>& arguments) const override;
 
 			virtual Optional<Vector<const CommonIntermediateRepresentation::Type*>> InferReturnTypes(const Vector<const CommonIntermediateRepresentation::Value*>& arguments) const override;
 
@@ -76,7 +80,7 @@ namespace SpaceGameEngine::SpaceLanguage::SpaceMetaLanguage
 			SymbolOperationType(CommonIntermediateRepresentation::Dialect& dialect);
 
 			virtual bool VerifyArguments(const Vector<const CommonIntermediateRepresentation::Value*>& arguments) const override;
-			virtual bool VerifyResults(const Vector<const CommonIntermediateRepresentation::ResultValue*>& results) const override;
+			virtual bool VerifyResults(const Vector<const CommonIntermediateRepresentation::ResultValue*>& results, const Vector<const CommonIntermediateRepresentation::Value*>& arguments) const override;
 
 			virtual Optional<Vector<const CommonIntermediateRepresentation::Type*>> InferReturnTypes(const Vector<const CommonIntermediateRepresentation::Value*>& arguments) const override;
 

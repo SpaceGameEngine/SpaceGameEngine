@@ -44,7 +44,7 @@ namespace SpaceGameEngine::CommonIntermediateRepresentation
 		const Dialect& GetBelongedDialect() const;
 
 		virtual bool VerifyArguments(const Vector<const Value*>& arguments) const;
-		virtual bool VerifyResults(const Vector<const ResultValue*>& results) const;
+		virtual bool VerifyResults(const Vector<const ResultValue*>& results, const Vector<const Value*>& arguments) const;
 
 		using DynamicCastHelperForBase<OperationType>::IsInstance;
 
