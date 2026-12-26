@@ -58,27 +58,39 @@ TEST(ControlFlowDialect, OperationTypesTest)
 	ControlFlowDialect& dialect = context.AddDialect<ControlFlowDialect>();
 
 	ASSERT_TRUE(dialect.HasOperationType<ControlFlowDialectOperationType::IfOperationType>());
+	ASSERT_TRUE(dialect.HasOperationType<ControlFlowDialectOperationType::WhileOperationType>());
 	ASSERT_TRUE(dialect.HasOperationType<ControlFlowDialectOperationType::YieldOperationType>());
 	ASSERT_TRUE(dialect.HasOperationTypeByName(SGE_STR("If")));
+	ASSERT_TRUE(dialect.HasOperationTypeByName(SGE_STR("While")));
 	ASSERT_TRUE(dialect.HasOperationTypeByName(SGE_STR("Yield")));
 	ASSERT_FALSE(dialect.HasOperationTypeByName(SGE_STR("None")));
 
 	OperationType& if_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::IfOperationType>();
+	OperationType& while_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::WhileOperationType>();
 	OperationType& yield_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::YieldOperationType>();
 
 	ASSERT_EQ(if_operation_type.GetName(), SGE_STR("If"));
+	ASSERT_EQ(while_operation_type.GetName(), SGE_STR("While"));
 	ASSERT_EQ(yield_operation_type.GetName(), SGE_STR("Yield"));
 	ASSERT_EQ(&if_operation_type.GetBelongedDialect(), &dialect);
+	ASSERT_EQ(&while_operation_type.GetBelongedDialect(), &dialect);
 	ASSERT_EQ(&yield_operation_type.GetBelongedDialect(), &dialect);
 
 	ASSERT_TRUE(ControlFlowDialectOperationType::IfOperationType::IsInstance(if_operation_type));
+	ASSERT_FALSE(ControlFlowDialectOperationType::IfOperationType::IsInstance(while_operation_type));
 	ASSERT_FALSE(ControlFlowDialectOperationType::IfOperationType::IsInstance(yield_operation_type));
+	ASSERT_TRUE(ControlFlowDialectOperationType::WhileOperationType::IsInstance(while_operation_type));
+	ASSERT_FALSE(ControlFlowDialectOperationType::WhileOperationType::IsInstance(if_operation_type));
+	ASSERT_FALSE(ControlFlowDialectOperationType::WhileOperationType::IsInstance(yield_operation_type));
 	ASSERT_TRUE(ControlFlowDialectOperationType::YieldOperationType::IsInstance(yield_operation_type));
 	ASSERT_FALSE(ControlFlowDialectOperationType::YieldOperationType::IsInstance(if_operation_type));
+	ASSERT_FALSE(ControlFlowDialectOperationType::YieldOperationType::IsInstance(while_operation_type));
 	ASSERT_EQ(if_operation_type.GetTypeId(), GetTypeId<ControlFlowDialectOperationType::IfOperationType>());
+	ASSERT_EQ(while_operation_type.GetTypeId(), GetTypeId<ControlFlowDialectOperationType::WhileOperationType>());
 	ASSERT_EQ(yield_operation_type.GetTypeId(), GetTypeId<ControlFlowDialectOperationType::YieldOperationType>());
 
 	ASSERT_TRUE(if_operation_type.HasInterface<InferReturnTypeOperationTypeInterface>());
+	ASSERT_TRUE(while_operation_type.HasInterface<InferReturnTypeOperationTypeInterface>());
 	ASSERT_FALSE(yield_operation_type.HasInterface<InferReturnTypeOperationTypeInterface>());
 }
 
@@ -310,6 +322,200 @@ TEST(IfOperationType, BuildOperationTest)
 	Operation literal_condition_op = OperationBuilder(if_operation_type)
 										 .AddArgument<BooleanValue>(true)
 										 .AddArgument<BlockValue>(MakeYieldOperationsForTestControlFlowDialect(yield_operation_type, {{&then_result}}))
+										 .AddResult(boolean_type)
+										 .Build();
+	ASSERT_FALSE(literal_condition_op.Verify());
+}
+
+TEST(WhileOperationType, VerifyArgumentsTest)
+{
+	Context context;
+	BaseDialect& base_dialect = context.AddDialect<BaseDialect>();
+	ControlFlowDialect& dialect = context.AddDialect<ControlFlowDialect>();
+	OperationType& yield_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::YieldOperationType>();
+	const OperationType& while_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::WhileOperationType>();
+	const Type& boolean_type = base_dialect.GetType<BaseDialectType::BooleanType>();
+	const Type& void_type = base_dialect.GetType<BaseDialectType::VoidType>();
+
+	ResultValue boolean_result(boolean_type);
+	ResultValue void_result(void_type);
+	ReferenceValue condition(boolean_result);
+	ReferenceValue void_condition(void_result);
+	BooleanValue literal_condition(true);
+	IntegerValue integer_value(1);
+
+	BlockValue empty_block(List<Operation>{});
+	BlockValue boolean_block(MakeYieldOperationsForTestControlFlowDialect(yield_operation_type, {{&boolean_result}}));
+	BlockValue void_block(MakeYieldOperationsForTestControlFlowDialect(yield_operation_type, {{&void_result}}));
+	BlockValue multiple_yield_block(MakeYieldOperationsForTestControlFlowDialect(yield_operation_type, {{&boolean_result}, {&boolean_result}}));
+	BlockValue empty_yield_first_multiple_yield_block(MakeYieldOperationsForTestControlFlowDialect(yield_operation_type, Vector<Vector<ResultValue*>>({Vector<ResultValue*>(), Vector<ResultValue*>({&boolean_result})})));
+
+	List<Operation> invalid_operations;
+	invalid_operations.EmplaceBack(OperationBuilder(yield_operation_type).AddArgument<IntegerValue>(1).Build());
+	BlockValue invalid_block(std::move(invalid_operations));
+
+	ASSERT_TRUE(while_operation_type.VerifyArguments(Vector<const Value*>({&condition, &empty_block})));
+	ASSERT_TRUE(while_operation_type.VerifyArguments(Vector<const Value*>({&condition, &boolean_block})));
+	ASSERT_TRUE(while_operation_type.VerifyArguments(Vector<const Value*>({&condition, &void_block})));
+
+	// argument size
+	ASSERT_FALSE(while_operation_type.VerifyArguments(Vector<const Value*>()));
+	ASSERT_FALSE(while_operation_type.VerifyArguments(Vector<const Value*>({&condition})));
+	ASSERT_FALSE(while_operation_type.VerifyArguments(Vector<const Value*>({&condition, &boolean_block, &boolean_block})));
+
+	// condition
+	ASSERT_FALSE(while_operation_type.VerifyArguments(Vector<const Value*>({&literal_condition, &boolean_block})));
+	ASSERT_FALSE(while_operation_type.VerifyArguments(Vector<const Value*>({&void_condition, &boolean_block})));
+	ASSERT_FALSE(while_operation_type.VerifyArguments(Vector<const Value*>({&boolean_result, &boolean_block})));
+
+	// body block
+	ASSERT_FALSE(while_operation_type.VerifyArguments(Vector<const Value*>({&condition, &integer_value})));
+	ASSERT_FALSE(while_operation_type.VerifyArguments(Vector<const Value*>({&condition, &invalid_block})));
+	ASSERT_FALSE(while_operation_type.VerifyArguments(Vector<const Value*>({&condition, &multiple_yield_block})));
+	ASSERT_FALSE(while_operation_type.VerifyArguments(Vector<const Value*>({&condition, &empty_yield_first_multiple_yield_block})));
+}
+
+TEST(WhileOperationType, VerifyResultsTest)
+{
+	Context context;
+	BaseDialect& base_dialect = context.AddDialect<BaseDialect>();
+	ControlFlowDialect& dialect = context.AddDialect<ControlFlowDialect>();
+	OperationType& yield_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::YieldOperationType>();
+	const OperationType& while_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::WhileOperationType>();
+	const Type& boolean_type = base_dialect.GetType<BaseDialectType::BooleanType>();
+	const Type& void_type = base_dialect.GetType<BaseDialectType::VoidType>();
+
+	ResultValue condition_result(boolean_type);
+	ReferenceValue condition(condition_result);
+	ResultValue boolean_result1(boolean_type);
+	ResultValue boolean_result2(boolean_type);
+	ResultValue void_result(void_type);
+
+	BlockValue empty_block(List<Operation>{});
+	BlockValue boolean_block(MakeYieldOperationsForTestControlFlowDialect(yield_operation_type, {{&condition_result}}));
+	BlockValue boolean_void_block(MakeYieldOperationsForTestControlFlowDialect(yield_operation_type, {{&condition_result, &void_result}}));
+
+	const Vector<const Value*> empty_block_arguments({&condition, &empty_block});
+	ASSERT_TRUE(while_operation_type.VerifyResults(Vector<const ResultValue*>({&void_result}), empty_block_arguments));
+	ASSERT_FALSE(while_operation_type.VerifyResults(Vector<const ResultValue*>(), empty_block_arguments));
+	ASSERT_FALSE(while_operation_type.VerifyResults(Vector<const ResultValue*>({&boolean_result1}), empty_block_arguments));
+
+	const Vector<const Value*> boolean_block_arguments({&condition, &boolean_block});
+	ASSERT_TRUE(while_operation_type.VerifyResults(Vector<const ResultValue*>({&boolean_result1}), boolean_block_arguments));
+	ASSERT_FALSE(while_operation_type.VerifyResults(Vector<const ResultValue*>(), boolean_block_arguments));
+	ASSERT_FALSE(while_operation_type.VerifyResults(Vector<const ResultValue*>({&void_result}), boolean_block_arguments));
+	ASSERT_FALSE(while_operation_type.VerifyResults(Vector<const ResultValue*>({&boolean_result1, &boolean_result2}), boolean_block_arguments));
+
+	const Vector<const Value*> boolean_void_block_arguments({&condition, &boolean_void_block});
+	ASSERT_TRUE(while_operation_type.VerifyResults(Vector<const ResultValue*>({&boolean_result1, &void_result}), boolean_void_block_arguments));
+	ASSERT_FALSE(while_operation_type.VerifyResults(Vector<const ResultValue*>({&void_result, &boolean_result1}), boolean_void_block_arguments));
+	ASSERT_FALSE(while_operation_type.VerifyResults(Vector<const ResultValue*>({&boolean_result1}), boolean_void_block_arguments));
+}
+
+TEST(WhileOperationType, InferReturnTypesTest)
+{
+	Context context;
+	BaseDialect& base_dialect = context.AddDialect<BaseDialect>();
+	ControlFlowDialect& dialect = context.AddDialect<ControlFlowDialect>();
+	OperationType& yield_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::YieldOperationType>();
+	const InferReturnTypeOperationTypeInterface& infer_interface = dialect.GetOperationType<ControlFlowDialectOperationType::WhileOperationType>().GetInterface<InferReturnTypeOperationTypeInterface>();
+	const Type& boolean_type = base_dialect.GetType<BaseDialectType::BooleanType>();
+	const Type& void_type = base_dialect.GetType<BaseDialectType::VoidType>();
+
+	ResultValue condition_result(boolean_type);
+	ReferenceValue condition(condition_result);
+	ResultValue void_result(void_type);
+
+	BlockValue empty_block(List<Operation>{});
+	BlockValue empty_yield_block(MakeYieldOperationsForTestControlFlowDialect(yield_operation_type, Vector<Vector<ResultValue*>>({Vector<ResultValue*>()})));
+	BlockValue boolean_block(MakeYieldOperationsForTestControlFlowDialect(yield_operation_type, {{&condition_result}}));
+	BlockValue boolean_void_block(MakeYieldOperationsForTestControlFlowDialect(yield_operation_type, {{&condition_result, &void_result}}));
+	BlockValue multiple_yield_block(MakeYieldOperationsForTestControlFlowDialect(yield_operation_type, {{&condition_result}, {&condition_result}}));
+
+	auto empty_block_result = infer_interface.InferReturnTypes(Vector<const Value*>({&condition, &empty_block}));
+	ASSERT_TRUE(empty_block_result.HasValue());
+	ASSERT_EQ(empty_block_result.Get().GetSize(), 1);
+	ASSERT_EQ(empty_block_result.Get()[0], &void_type);
+
+	auto empty_yield_block_result = infer_interface.InferReturnTypes(Vector<const Value*>({&condition, &empty_yield_block}));
+	ASSERT_TRUE(empty_yield_block_result.HasValue());
+	ASSERT_EQ(empty_yield_block_result.Get().GetSize(), 1);
+	ASSERT_EQ(empty_yield_block_result.Get()[0], &void_type);
+
+	auto boolean_block_result = infer_interface.InferReturnTypes(Vector<const Value*>({&condition, &boolean_block}));
+	ASSERT_TRUE(boolean_block_result.HasValue());
+	ASSERT_EQ(boolean_block_result.Get().GetSize(), 1);
+	ASSERT_EQ(boolean_block_result.Get()[0], &boolean_type);
+
+	auto boolean_void_block_result = infer_interface.InferReturnTypes(Vector<const Value*>({&condition, &boolean_void_block}));
+	ASSERT_TRUE(boolean_void_block_result.HasValue());
+	ASSERT_EQ(boolean_void_block_result.Get().GetSize(), 2);
+	ASSERT_EQ(boolean_void_block_result.Get()[0], &boolean_type);
+	ASSERT_EQ(boolean_void_block_result.Get()[1], &void_type);
+
+	auto multiple_yield_block_result = infer_interface.InferReturnTypes(Vector<const Value*>({&condition, &multiple_yield_block}));
+	ASSERT_TRUE(multiple_yield_block_result.HasValue());
+	ASSERT_EQ(multiple_yield_block_result.Get().GetSize(), 0);
+}
+
+TEST(WhileOperationType, BuildOperationTest)
+{
+	Context context;
+	BaseDialect& base_dialect = context.AddDialect<BaseDialect>();
+	ControlFlowDialect& dialect = context.AddDialect<ControlFlowDialect>();
+	OperationType& yield_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::YieldOperationType>();
+	OperationType& while_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::WhileOperationType>();
+	const Type& boolean_type = base_dialect.GetType<BaseDialectType::BooleanType>();
+	const Type& void_type = base_dialect.GetType<BaseDialectType::VoidType>();
+
+	ResultValue condition_result(boolean_type);
+	ResultValue body_result(boolean_type);
+
+	Operation op = OperationBuilder(while_operation_type)
+					   .AddArgument<ReferenceValue>(condition_result)
+					   .AddArgument<BlockValue>(MakeYieldOperationsForTestControlFlowDialect(yield_operation_type, {{&body_result}}))
+					   .InferReturnValues()
+					   .Build();
+	ASSERT_EQ(&op.GetOperationType(), &while_operation_type);
+	ASSERT_EQ(op.GetArgumentSize(), 2);
+	ASSERT_EQ(op.GetResultSize(), 1);
+	ASSERT_EQ(&op.GetResult(0).GetType(), &boolean_type);
+	ASSERT_EQ(op.GetResult(0).GetBelongedOperation(), &op);
+	ASSERT_TRUE(op.Verify());
+
+	Operation void_op = OperationBuilder(while_operation_type)
+							.AddArgument<ReferenceValue>(condition_result)
+							.AddArgument<BlockValue>(List<Operation>{})
+							.InferReturnValues()
+							.Build();
+	ASSERT_EQ(void_op.GetResultSize(), 1);
+	ASSERT_EQ(&void_op.GetResult(0).GetType(), &void_type);
+	ASSERT_TRUE(void_op.Verify());
+
+	Operation extra_block_op = OperationBuilder(while_operation_type)
+								   .AddArgument<ReferenceValue>(condition_result)
+								   .AddArgument<BlockValue>(MakeYieldOperationsForTestControlFlowDialect(yield_operation_type, {{&body_result}}))
+								   .AddArgument<BlockValue>(MakeYieldOperationsForTestControlFlowDialect(yield_operation_type, {{&body_result}}))
+								   .AddResult(boolean_type)
+								   .Build();
+	ASSERT_FALSE(extra_block_op.Verify());
+
+	Operation wrong_result_op = OperationBuilder(while_operation_type)
+									.AddArgument<ReferenceValue>(condition_result)
+									.AddArgument<BlockValue>(MakeYieldOperationsForTestControlFlowDialect(yield_operation_type, {{&body_result}}))
+									.AddResult(void_type)
+									.Build();
+	ASSERT_FALSE(wrong_result_op.Verify());
+
+	Operation no_result_op = OperationBuilder(while_operation_type)
+								 .AddArgument<ReferenceValue>(condition_result)
+								 .AddArgument<BlockValue>(MakeYieldOperationsForTestControlFlowDialect(yield_operation_type, {{&body_result}}))
+								 .Build();
+	ASSERT_FALSE(no_result_op.Verify());
+
+	Operation literal_condition_op = OperationBuilder(while_operation_type)
+										 .AddArgument<BooleanValue>(true)
+										 .AddArgument<BlockValue>(MakeYieldOperationsForTestControlFlowDialect(yield_operation_type, {{&body_result}}))
 										 .AddResult(boolean_type)
 										 .Build();
 	ASSERT_FALSE(literal_condition_op.Verify());

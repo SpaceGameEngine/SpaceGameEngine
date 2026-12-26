@@ -53,6 +53,21 @@ namespace SpaceGameEngine::CommonIntermediateRepresentation::Dialects
 			using DynamicCastHelperForDerived<IfOperationType, OperationType>::IsInstance;
 		};
 
+		class COMMON_INTERMEDIATE_REPRESENTATION_API WhileOperationType : public OperationType,
+																		  public DynamicCastHelperForDerived<WhileOperationType, OperationType>,
+																		  public Interfaces<WhileOperationType, InferReturnTypeOperationTypeInterface>
+		{
+		public:
+			WhileOperationType(Dialect& dialect);
+
+			virtual bool VerifyArguments(const Vector<const Value*>& arguments) const override;
+			virtual bool VerifyResults(const Vector<const ResultValue*>& results, const Vector<const Value*>& arguments) const override;
+
+			virtual Optional<Vector<const Type*>> InferReturnTypes(const Vector<const Value*>& arguments) const override;
+
+			using DynamicCastHelperForDerived<WhileOperationType, OperationType>::IsInstance;
+		};
+
 		class COMMON_INTERMEDIATE_REPRESENTATION_API YieldOperationType : public OperationType, public DynamicCastHelperForDerived<YieldOperationType, OperationType>
 		{
 		public:
@@ -78,6 +93,7 @@ namespace SpaceGameEngine::CommonIntermediateRepresentation::Dialects
 
 SGE_DECLARE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::CommonIntermediateRepresentation::Dialects::ControlFlowDialect);
 SGE_DECLARE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::CommonIntermediateRepresentation::Dialects::ControlFlowDialectOperationType::IfOperationType);
+SGE_DECLARE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::CommonIntermediateRepresentation::Dialects::ControlFlowDialectOperationType::WhileOperationType);
 SGE_DECLARE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::CommonIntermediateRepresentation::Dialects::ControlFlowDialectOperationType::YieldOperationType);
 /*!
 @}
