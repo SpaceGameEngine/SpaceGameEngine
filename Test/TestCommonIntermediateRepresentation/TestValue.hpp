@@ -106,7 +106,7 @@ inline OperationType& GetOperationTypeForTestValue(Context& context)
 
 inline Type& GetTypeForTestValue(Context& context)
 {
-	return GetDialectForTestValue(context).GetType<TypeForTestValue>();
+	return GetDialectForTestValue(context).GetType(SGE_STR("TypeForTestValue"));
 }
 
 TEST(Value, GetBelongedOperationTest)
@@ -174,7 +174,7 @@ TEST(ResultValue, GetTypeTest)
 {
 	Context context;
 	Dialect& dialect = context.AddDialect<DialectForTestResultValue>();
-	Type& test_type = dialect.GetType<TypeForTestResultValue>();
+	Type& test_type = dialect.GetType(SGE_STR("TypeForTestResultValue"));
 	ResultValue result_with_type(test_type);
 	ASSERT_EQ(&result_with_type.GetType(), &test_type);
 
@@ -317,7 +317,7 @@ TEST(TypeValue, GetTypeTest)
 {
 	Context context;
 	Dialect& dialect = context.AddDialect<DialectForTestTypeValue>();
-	Type& test_type = dialect.GetType<Type1ForTestTypeValue>();
+	Type& test_type = dialect.GetType(SGE_STR("Type1ForTestTypeValue"));
 	TypeValue type_value_with_type(test_type);
 	ASSERT_EQ(&type_value_with_type.GetType(), &test_type);
 }

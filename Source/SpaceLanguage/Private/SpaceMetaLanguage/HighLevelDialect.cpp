@@ -73,7 +73,7 @@ bool HighLevelDialectOperationType::TupleOperationType::VerifyResults(const Vect
 
 SpaceGameEngine::Optional<SpaceGameEngine::Vector<const SpaceGameEngine::CommonIntermediateRepresentation::Type*>> HighLevelDialectOperationType::TupleOperationType::InferReturnTypes(const Vector<const CommonIntermediateRepresentation::Value*>& arguments) const
 {
-	return Vector<const CommonIntermediateRepresentation::Type*>({&GetBelongedDialect().GetType<HighLevelDialectType::TupleType>()});
+	return Vector<const CommonIntermediateRepresentation::Type*>({&GetBelongedDialect().GetType(SGE_STR("Tuple"))});
 }
 
 SGE_DEFINE_TYPE_ID(SPACE_LANGUAGE_API, SpaceGameEngine::SpaceLanguage::SpaceMetaLanguage::HighLevelDialectOperationType::TupleOperationType);
@@ -102,7 +102,7 @@ bool HighLevelDialectOperationType::SymbolOperationType::VerifyResults(const Vec
 
 SpaceGameEngine::Optional<SpaceGameEngine::Vector<const SpaceGameEngine::CommonIntermediateRepresentation::Type*>> HighLevelDialectOperationType::SymbolOperationType::InferReturnTypes(const Vector<const CommonIntermediateRepresentation::Value*>& arguments) const
 {
-	return Vector<const CommonIntermediateRepresentation::Type*>({&GetBelongedDialect().GetType<HighLevelDialectType::SymbolType>()});
+	return Vector<const CommonIntermediateRepresentation::Type*>({&GetBelongedDialect().GetType(SGE_STR("Symbol"))});
 }
 
 SGE_DEFINE_TYPE_ID(SPACE_LANGUAGE_API, SpaceGameEngine::SpaceLanguage::SpaceMetaLanguage::HighLevelDialectOperationType::SymbolOperationType);

@@ -39,14 +39,12 @@ TEST(HighLevelDialect, TypesTest)
 	Context context;
 	HighLevelDialect& dialect = context.AddDialect<HighLevelDialect>();
 
-	ASSERT_TRUE(dialect.HasType<HighLevelDialectType::TupleType>());
-	ASSERT_TRUE(dialect.HasType<HighLevelDialectType::SymbolType>());
-	ASSERT_TRUE(dialect.HasTypeByName(SGE_STR("Tuple")));
-	ASSERT_TRUE(dialect.HasTypeByName(SGE_STR("Symbol")));
-	ASSERT_FALSE(dialect.HasTypeByName(SGE_STR("None")));
+	ASSERT_TRUE(dialect.HasType(SGE_STR("Tuple")));
+	ASSERT_TRUE(dialect.HasType(SGE_STR("Symbol")));
+	ASSERT_FALSE(dialect.HasType(SGE_STR("None")));
 
-	Type& tuple_type = dialect.GetType<HighLevelDialectType::TupleType>();
-	Type& symbol_type = dialect.GetType<HighLevelDialectType::SymbolType>();
+	Type& tuple_type = dialect.GetType(SGE_STR("Tuple"));
+	Type& symbol_type = dialect.GetType(SGE_STR("Symbol"));
 
 	ASSERT_EQ(tuple_type.GetName(), SGE_STR("Tuple"));
 	ASSERT_EQ(symbol_type.GetName(), SGE_STR("Symbol"));
@@ -101,7 +99,7 @@ TEST(TupleOperationType, InferReturnTypesTest)
 {
 	Context context;
 	HighLevelDialect& dialect = context.AddDialect<HighLevelDialect>();
-	const Type& tuple_type = dialect.GetType<HighLevelDialectType::TupleType>();
+	const Type& tuple_type = dialect.GetType(SGE_STR("Tuple"));
 	const InferReturnTypeOperationTypeInterface& infer_interface = dialect.GetOperationType<HighLevelDialectOperationType::TupleOperationType>().GetInterface<InferReturnTypeOperationTypeInterface>();
 
 	IntegerValue integer_value(1);
@@ -124,9 +122,9 @@ TEST(TupleOperationType, VerifyArgumentsTest)
 	HighLevelDialect& dialect = context.AddDialect<HighLevelDialect>();
 	Dialects::BaseDialect& base_dialect = context.AddDialect<Dialects::BaseDialect>();
 	const OperationType& tuple_operation_type = dialect.GetOperationType<HighLevelDialectOperationType::TupleOperationType>();
-	Type& tuple_type = dialect.GetType<HighLevelDialectType::TupleType>();
-	const Type& symbol_type = dialect.GetType<HighLevelDialectType::SymbolType>();
-	const Type& boolean_type = base_dialect.GetType<Dialects::BaseDialectType::BooleanType>();
+	Type& tuple_type = dialect.GetType(SGE_STR("Tuple"));
+	const Type& symbol_type = dialect.GetType(SGE_STR("Symbol"));
+	const Type& boolean_type = base_dialect.GetType(SGE_STR("Boolean"));
 
 	IntegerValue integer_value(1);
 	FloatValue float_value(1.0f);
@@ -165,8 +163,8 @@ TEST(TupleOperationType, VerifyResultsTest)
 	Context context;
 	HighLevelDialect& dialect = context.AddDialect<HighLevelDialect>();
 	const OperationType& tuple_operation_type = dialect.GetOperationType<HighLevelDialectOperationType::TupleOperationType>();
-	const Type& tuple_type = dialect.GetType<HighLevelDialectType::TupleType>();
-	const Type& symbol_type = dialect.GetType<HighLevelDialectType::SymbolType>();
+	const Type& tuple_type = dialect.GetType(SGE_STR("Tuple"));
+	const Type& symbol_type = dialect.GetType(SGE_STR("Symbol"));
 
 	ResultValue tuple_result1(tuple_type);
 	ResultValue tuple_result2(tuple_type);
@@ -193,9 +191,9 @@ TEST(TupleOperationType, BuildOperationTest)
 	HighLevelDialect& dialect = context.AddDialect<HighLevelDialect>();
 	Dialects::BaseDialect& base_dialect = context.AddDialect<Dialects::BaseDialect>();
 	OperationType& tuple_operation_type = dialect.GetOperationType<HighLevelDialectOperationType::TupleOperationType>();
-	const Type& tuple_type = dialect.GetType<HighLevelDialectType::TupleType>();
-	const Type& symbol_type = dialect.GetType<HighLevelDialectType::SymbolType>();
-	const Type& boolean_type = base_dialect.GetType<Dialects::BaseDialectType::BooleanType>();
+	const Type& tuple_type = dialect.GetType(SGE_STR("Tuple"));
+	const Type& symbol_type = dialect.GetType(SGE_STR("Symbol"));
+	const Type& boolean_type = base_dialect.GetType(SGE_STR("Boolean"));
 
 	ResultValue tuple_result(tuple_type);
 	ResultValue symbol_result(symbol_type);
@@ -251,7 +249,7 @@ TEST(SymbolOperationType, InferReturnTypesTest)
 {
 	Context context;
 	HighLevelDialect& dialect = context.AddDialect<HighLevelDialect>();
-	const Type& symbol_type = dialect.GetType<HighLevelDialectType::SymbolType>();
+	const Type& symbol_type = dialect.GetType(SGE_STR("Symbol"));
 	const InferReturnTypeOperationTypeInterface& infer_interface = dialect.GetOperationType<HighLevelDialectOperationType::SymbolOperationType>().GetInterface<InferReturnTypeOperationTypeInterface>();
 
 	StringValue string_value(SGE_STR("symbol"));
@@ -293,8 +291,8 @@ TEST(SymbolOperationType, VerifyResultsTest)
 	Context context;
 	HighLevelDialect& dialect = context.AddDialect<HighLevelDialect>();
 	const OperationType& symbol_operation_type = dialect.GetOperationType<HighLevelDialectOperationType::SymbolOperationType>();
-	const Type& tuple_type = dialect.GetType<HighLevelDialectType::TupleType>();
-	const Type& symbol_type = dialect.GetType<HighLevelDialectType::SymbolType>();
+	const Type& tuple_type = dialect.GetType(SGE_STR("Tuple"));
+	const Type& symbol_type = dialect.GetType(SGE_STR("Symbol"));
 
 	ResultValue symbol_result1(symbol_type);
 	ResultValue symbol_result2(symbol_type);
@@ -314,8 +312,8 @@ TEST(SymbolOperationType, BuildOperationTest)
 	Context context;
 	HighLevelDialect& dialect = context.AddDialect<HighLevelDialect>();
 	OperationType& symbol_operation_type = dialect.GetOperationType<HighLevelDialectOperationType::SymbolOperationType>();
-	const Type& tuple_type = dialect.GetType<HighLevelDialectType::TupleType>();
-	const Type& symbol_type = dialect.GetType<HighLevelDialectType::SymbolType>();
+	const Type& tuple_type = dialect.GetType(SGE_STR("Tuple"));
+	const Type& symbol_type = dialect.GetType(SGE_STR("Symbol"));
 
 	Operation op = OperationBuilder(symbol_operation_type).AddArgument<StringValue>(SGE_STR("symbol")).InferReturnValues().Build();
 	ASSERT_EQ(&op.GetOperationType(), &symbol_operation_type);

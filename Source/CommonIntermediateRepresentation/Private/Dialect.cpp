@@ -48,16 +48,6 @@ bool TypeNotFoundError::Judge(bool found)
 	return !found;
 }
 
-bool TypeNameAlreadyExistsError::Judge(bool found)
-{
-	return found;
-}
-
-bool TypeNameNotFoundError::Judge(bool found)
-{
-	return !found;
-}
-
 Dialect::Dialect(const String& name, Context& context)
 	: m_Name(name), m_BelongedContext(context)
 {
@@ -123,38 +113,38 @@ const SpaceGameEngine::CommonIntermediateRepresentation::OperationType* Dialect:
 		return nullptr;
 }
 
-bool Dialect::HasTypeByName(const String& name) const
+bool Dialect::HasType(const String& name) const
 {
-	return m_TypesByName.Contains(name);
+	return m_Types.Contains(name);
 }
 
-SpaceGameEngine::CommonIntermediateRepresentation::Type& Dialect::GetTypeByName(const String& name)
+SpaceGameEngine::CommonIntermediateRepresentation::Type& Dialect::GetType(const String& name)
 {
-	auto iter = m_TypesByName.Find(name);
-	SGE_CHECK(TypeNameNotFoundError, iter != m_TypesByName.GetEnd());
+	auto iter = m_Types.Find(name);
+	SGE_CHECK(TypeNotFoundError, iter != m_Types.GetEnd());
 	return *iter->m_Second;
 }
 
-const SpaceGameEngine::CommonIntermediateRepresentation::Type& Dialect::GetTypeByName(const String& name) const
+const SpaceGameEngine::CommonIntermediateRepresentation::Type& Dialect::GetType(const String& name) const
 {
-	auto iter = m_TypesByName.Find(name);
-	SGE_CHECK(TypeNameNotFoundError, iter != m_TypesByName.GetConstEnd());
+	auto iter = m_Types.Find(name);
+	SGE_CHECK(TypeNotFoundError, iter != m_Types.GetConstEnd());
 	return *iter->m_Second;
 }
 
-SpaceGameEngine::CommonIntermediateRepresentation::Type* Dialect::QueryTypeByName(const String& name)
+SpaceGameEngine::CommonIntermediateRepresentation::Type* Dialect::QueryType(const String& name)
 {
-	auto iter = m_TypesByName.Find(name);
-	if (iter != m_TypesByName.GetEnd())
+	auto iter = m_Types.Find(name);
+	if (iter != m_Types.GetEnd())
 		return iter->m_Second;
 	else
 		return nullptr;
 }
 
-const SpaceGameEngine::CommonIntermediateRepresentation::Type* Dialect::QueryTypeByName(const String& name) const
+const SpaceGameEngine::CommonIntermediateRepresentation::Type* Dialect::QueryType(const String& name) const
 {
-	auto iter = m_TypesByName.Find(name);
-	if (iter != m_TypesByName.GetConstEnd())
+	auto iter = m_Types.Find(name);
+	if (iter != m_Types.GetConstEnd())
 		return iter->m_Second;
 	else
 		return nullptr;

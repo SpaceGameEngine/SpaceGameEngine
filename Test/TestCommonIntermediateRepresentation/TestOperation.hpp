@@ -211,7 +211,7 @@ public:
 		if (arguments.GetSize() == 0)
 			return OptionalTag::EmptyOptional;
 		Vector<const Type*> types;
-		const Type& type = GetBelongedDialect().GetType<TypeForTestOperation>();
+		const Type& type = GetBelongedDialect().GetType(SGE_STR("TypeForTestOperation"));
 		for (SizeType i = 0; i < arguments.GetSize(); ++i)
 			types.PushBack(&type);
 		return Optional<Vector<const Type*>>(std::move(types));
@@ -265,7 +265,7 @@ TEST(OperationBuilder, AddResultTest)
 	Context context;
 	Dialect& dialect = context.AddDialect<DialectForTestOperation>();
 	OperationType& operation_type = dialect.GetOperationType<OperationType1ForTestOperationType>();
-	Type& type = dialect.GetType<TypeForTestOperation>();
+	Type& type = dialect.GetType(SGE_STR("TypeForTestOperation"));
 
 	Operation op = OperationBuilder(operation_type).AddResult(type).AddResult(type).Build();
 	ASSERT_EQ(op.GetArgumentSize(), 0);
@@ -314,7 +314,7 @@ TEST(OperationBuilder, InferReturnValuesTest)
 	Dialect& dialect = context.AddDialect<DialectForTestOperation>();
 	OperationType& infer_operation_type = dialect.GetOperationType<InferReturnTypeOperationTypeForTestOperation>();
 	OperationType& operation_type = dialect.GetOperationType<OperationType1ForTestOperationType>();
-	Type& type = dialect.GetType<TypeForTestOperation>();
+	Type& type = dialect.GetType(SGE_STR("TypeForTestOperation"));
 
 	ASSERT_NE(infer_operation_type.QueryInterface<InferReturnTypeOperationTypeInterface>(), nullptr);
 	ASSERT_EQ(operation_type.QueryInterface<InferReturnTypeOperationTypeInterface>(), nullptr);
@@ -341,7 +341,7 @@ TEST(OperationBuilder, BuildTest)
 	Context context;
 	Dialect& dialect = context.AddDialect<DialectForTestOperation>();
 	OperationType& operation_type = dialect.GetOperationType<OperationType1ForTestOperationType>();
-	Type& type = dialect.GetType<TypeForTestOperation>();
+	Type& type = dialect.GetType(SGE_STR("TypeForTestOperation"));
 
 	Operation empty_op = OperationBuilder(operation_type).Build();
 	ASSERT_EQ(&empty_op.GetOperationType(), &operation_type);
@@ -363,7 +363,7 @@ TEST(Operation, MoveConstructionTest)
 	Context context;
 	Dialect& dialect = context.AddDialect<DialectForTestOperation>();
 	OperationType& operation_type = dialect.GetOperationType<OperationType1ForTestOperationType>();
-	Type& type = dialect.GetType<TypeForTestOperation>();
+	Type& type = dialect.GetType(SGE_STR("TypeForTestOperation"));
 
 	Operation op1 = OperationBuilder(operation_type).AddArgument<IntegerValue>(1).AddResult(type).AddAttribute<BooleanAttribute>(SGE_STR("flag"), true).Build();
 	const Value* pargument = &op1.GetArgument(0);
@@ -412,7 +412,7 @@ TEST(Operation, MoveAssignmentTest)
 	Context context;
 	Dialect& dialect = context.AddDialect<DialectForTestOperation>();
 	OperationType& operation_type = dialect.GetOperationType<OperationType1ForTestOperationType>();
-	Type& type = dialect.GetType<TypeForTestOperation>();
+	Type& type = dialect.GetType(SGE_STR("TypeForTestOperation"));
 
 	OperationType& operation_type2 = dialect.GetOperationType<VerifyFailedOperationTypeForTestOperation>();
 
@@ -534,7 +534,7 @@ TEST(Operation, GetResultTest)
 	Context context;
 	Dialect& dialect = context.AddDialect<DialectForTestOperation>();
 	OperationType& operation_type = dialect.GetOperationType<OperationType1ForTestOperationType>();
-	Type& type = dialect.GetType<TypeForTestOperation>();
+	Type& type = dialect.GetType(SGE_STR("TypeForTestOperation"));
 
 	Operation empty_op = OperationBuilder(operation_type).Build();
 	ASSERT_EQ(empty_op.GetResultSize(), 0);
@@ -589,7 +589,7 @@ TEST(Operation, VerifyTest)
 	Context context;
 	Dialect& dialect = context.AddDialect<DialectForTestOperation>();
 	OperationType& operation_type = dialect.GetOperationType<VerifyFailedOperationTypeForTestOperation>();
-	Type& type = dialect.GetType<TypeForTestOperation>();
+	Type& type = dialect.GetType(SGE_STR("TypeForTestOperation"));
 
 	Operation op1 = OperationBuilder(operation_type).AddArgument<IntegerValue>(1).AddResult(type).Build();
 	ASSERT_TRUE(op1.Verify());

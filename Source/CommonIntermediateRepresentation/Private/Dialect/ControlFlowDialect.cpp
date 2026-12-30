@@ -171,7 +171,7 @@ SpaceGameEngine::Vector<const SpaceGameEngine::CommonIntermediateRepresentation:
 			if (result.GetSize() != 0)
 				return Vector<const Type*>();	 // If there are multiple yield operations, return an empty vector.
 			if (operation.GetArgumentSize() == 0)
-				result.PushBack(&context.GetDialect<BaseDialect>().GetType<BaseDialectType::VoidType>());	 // If the yield operation has no argument, return a vector with a single VoidType.
+				result.PushBack(&context.GetDialect<BaseDialect>().GetType(SGE_STR("Void")));	 // If the yield operation has no argument, return a vector with a single VoidType.
 			else
 				for (SizeType i = 0; i < operation.GetArgumentSize(); ++i)
 				{
@@ -182,6 +182,6 @@ SpaceGameEngine::Vector<const SpaceGameEngine::CommonIntermediateRepresentation:
 		}
 	}
 	if (result.GetSize() == 0)
-		result.PushBack(&context.GetDialect<BaseDialect>().GetType<BaseDialectType::VoidType>());	 // If there is no yield operation, return a vector with a single VoidType.
+		result.PushBack(&context.GetDialect<BaseDialect>().GetType(SGE_STR("Void")));	 // If there is no yield operation, return a vector with a single VoidType.
 	return result;
 }

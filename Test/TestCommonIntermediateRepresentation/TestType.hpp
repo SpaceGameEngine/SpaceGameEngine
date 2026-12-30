@@ -68,13 +68,11 @@ TEST(Type, DialectRegisterTest)
 	Context context;
 	TestTypeDialect& dialect = context.AddDialect<TestTypeDialect>();
 	TestTypeA& type_a = dialect.AddType<TestTypeA>();
-	ASSERT_TRUE(dialect.HasType<TestTypeA>());
-	ASSERT_FALSE(dialect.HasType<TestTypeB>());
-	ASSERT_EQ(&dialect.GetType<TestTypeA>(), &type_a);
-	ASSERT_EQ(dialect.QueryType<TestTypeB>(), nullptr);
-	ASSERT_TRUE(dialect.HasTypeByName(SGE_STR("test_type_a")));
-	ASSERT_EQ(&dialect.GetTypeByName(SGE_STR("test_type_a")), static_cast<Type*>(&type_a));
-	ASSERT_EQ(dialect.QueryTypeByName(SGE_STR("test_type_b")), nullptr);
+	ASSERT_TRUE(dialect.HasType(SGE_STR("test_type_a")));
+	ASSERT_FALSE(dialect.HasType(SGE_STR("test_type_b")));
+	ASSERT_EQ(&dialect.GetType(SGE_STR("test_type_a")), static_cast<Type*>(&type_a));
+	ASSERT_EQ(dialect.QueryType(SGE_STR("test_type_a")), static_cast<Type*>(&type_a));
+	ASSERT_EQ(dialect.QueryType(SGE_STR("test_type_b")), nullptr);
 }
 
 TEST(Type, GetNameTest)

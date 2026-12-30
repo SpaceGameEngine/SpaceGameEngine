@@ -111,8 +111,8 @@ TEST(IfOperationType, VerifyArgumentsTest)
 	ControlFlowDialect& dialect = context.AddDialect<ControlFlowDialect>();
 	OperationType& yield_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::YieldOperationType>();
 	const OperationType& if_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::IfOperationType>();
-	const Type& boolean_type = base_dialect.GetType<BaseDialectType::BooleanType>();
-	const Type& void_type = base_dialect.GetType<BaseDialectType::VoidType>();
+	const Type& boolean_type = base_dialect.GetType(SGE_STR("Boolean"));
+	const Type& void_type = base_dialect.GetType(SGE_STR("Void"));
 
 	ResultValue boolean_result(boolean_type);
 	ResultValue void_result(void_type);
@@ -169,8 +169,8 @@ TEST(IfOperationType, VerifyResultsTest)
 	ControlFlowDialect& dialect = context.AddDialect<ControlFlowDialect>();
 	OperationType& yield_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::YieldOperationType>();
 	const OperationType& if_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::IfOperationType>();
-	const Type& boolean_type = base_dialect.GetType<BaseDialectType::BooleanType>();
-	const Type& void_type = base_dialect.GetType<BaseDialectType::VoidType>();
+	const Type& boolean_type = base_dialect.GetType(SGE_STR("Boolean"));
+	const Type& void_type = base_dialect.GetType(SGE_STR("Void"));
 
 	ResultValue condition_result(boolean_type);
 	ReferenceValue condition(condition_result);
@@ -206,8 +206,8 @@ TEST(IfOperationType, InferReturnTypesTest)
 	ControlFlowDialect& dialect = context.AddDialect<ControlFlowDialect>();
 	OperationType& yield_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::YieldOperationType>();
 	const InferReturnTypeOperationTypeInterface& infer_interface = dialect.GetOperationType<ControlFlowDialectOperationType::IfOperationType>().GetInterface<InferReturnTypeOperationTypeInterface>();
-	const Type& boolean_type = base_dialect.GetType<BaseDialectType::BooleanType>();
-	const Type& void_type = base_dialect.GetType<BaseDialectType::VoidType>();
+	const Type& boolean_type = base_dialect.GetType(SGE_STR("Boolean"));
+	const Type& void_type = base_dialect.GetType(SGE_STR("Void"));
 
 	ResultValue condition_result(boolean_type);
 	ReferenceValue condition(condition_result);
@@ -258,8 +258,8 @@ TEST(IfOperationType, BuildOperationTest)
 	ControlFlowDialect& dialect = context.AddDialect<ControlFlowDialect>();
 	OperationType& yield_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::YieldOperationType>();
 	OperationType& if_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::IfOperationType>();
-	const Type& boolean_type = base_dialect.GetType<BaseDialectType::BooleanType>();
-	const Type& void_type = base_dialect.GetType<BaseDialectType::VoidType>();
+	const Type& boolean_type = base_dialect.GetType(SGE_STR("Boolean"));
+	const Type& void_type = base_dialect.GetType(SGE_STR("Void"));
 
 	ResultValue condition_result(boolean_type);
 	ResultValue then_result(boolean_type);
@@ -334,8 +334,8 @@ TEST(WhileOperationType, VerifyArgumentsTest)
 	ControlFlowDialect& dialect = context.AddDialect<ControlFlowDialect>();
 	OperationType& yield_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::YieldOperationType>();
 	const OperationType& while_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::WhileOperationType>();
-	const Type& boolean_type = base_dialect.GetType<BaseDialectType::BooleanType>();
-	const Type& void_type = base_dialect.GetType<BaseDialectType::VoidType>();
+	const Type& boolean_type = base_dialect.GetType(SGE_STR("Boolean"));
+	const Type& void_type = base_dialect.GetType(SGE_STR("Void"));
 
 	ResultValue boolean_result(boolean_type);
 	ResultValue void_result(void_type);
@@ -382,8 +382,8 @@ TEST(WhileOperationType, VerifyResultsTest)
 	ControlFlowDialect& dialect = context.AddDialect<ControlFlowDialect>();
 	OperationType& yield_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::YieldOperationType>();
 	const OperationType& while_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::WhileOperationType>();
-	const Type& boolean_type = base_dialect.GetType<BaseDialectType::BooleanType>();
-	const Type& void_type = base_dialect.GetType<BaseDialectType::VoidType>();
+	const Type& boolean_type = base_dialect.GetType(SGE_STR("Boolean"));
+	const Type& void_type = base_dialect.GetType(SGE_STR("Void"));
 
 	ResultValue condition_result(boolean_type);
 	ReferenceValue condition(condition_result);
@@ -419,8 +419,8 @@ TEST(WhileOperationType, InferReturnTypesTest)
 	ControlFlowDialect& dialect = context.AddDialect<ControlFlowDialect>();
 	OperationType& yield_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::YieldOperationType>();
 	const InferReturnTypeOperationTypeInterface& infer_interface = dialect.GetOperationType<ControlFlowDialectOperationType::WhileOperationType>().GetInterface<InferReturnTypeOperationTypeInterface>();
-	const Type& boolean_type = base_dialect.GetType<BaseDialectType::BooleanType>();
-	const Type& void_type = base_dialect.GetType<BaseDialectType::VoidType>();
+	const Type& boolean_type = base_dialect.GetType(SGE_STR("Boolean"));
+	const Type& void_type = base_dialect.GetType(SGE_STR("Void"));
 
 	ResultValue condition_result(boolean_type);
 	ReferenceValue condition(condition_result);
@@ -465,8 +465,8 @@ TEST(WhileOperationType, BuildOperationTest)
 	ControlFlowDialect& dialect = context.AddDialect<ControlFlowDialect>();
 	OperationType& yield_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::YieldOperationType>();
 	OperationType& while_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::WhileOperationType>();
-	const Type& boolean_type = base_dialect.GetType<BaseDialectType::BooleanType>();
-	const Type& void_type = base_dialect.GetType<BaseDialectType::VoidType>();
+	const Type& boolean_type = base_dialect.GetType(SGE_STR("Boolean"));
+	const Type& void_type = base_dialect.GetType(SGE_STR("Void"));
 
 	ResultValue condition_result(boolean_type);
 	ResultValue body_result(boolean_type);
@@ -527,8 +527,8 @@ TEST(YieldOperationType, VerifyArgumentsTest)
 	BaseDialect& base_dialect = context.AddDialect<BaseDialect>();
 	ControlFlowDialect& dialect = context.AddDialect<ControlFlowDialect>();
 	const OperationType& yield_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::YieldOperationType>();
-	const Type& boolean_type = base_dialect.GetType<BaseDialectType::BooleanType>();
-	const Type& void_type = base_dialect.GetType<BaseDialectType::VoidType>();
+	const Type& boolean_type = base_dialect.GetType(SGE_STR("Boolean"));
+	const Type& void_type = base_dialect.GetType(SGE_STR("Void"));
 
 	ResultValue boolean_result(boolean_type);
 	ResultValue void_result(void_type);
@@ -553,7 +553,7 @@ TEST(YieldOperationType, BuildOperationTest)
 	BaseDialect& base_dialect = context.AddDialect<BaseDialect>();
 	ControlFlowDialect& dialect = context.AddDialect<ControlFlowDialect>();
 	OperationType& yield_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::YieldOperationType>();
-	const Type& boolean_type = base_dialect.GetType<BaseDialectType::BooleanType>();
+	const Type& boolean_type = base_dialect.GetType(SGE_STR("Boolean"));
 
 	ResultValue boolean_result(boolean_type);
 
@@ -578,8 +578,8 @@ TEST(GetYieldValueTypesFromBlock, Test)
 	BaseDialect& base_dialect = context.AddDialect<BaseDialect>();
 	ControlFlowDialect& dialect = context.AddDialect<ControlFlowDialect>();
 	OperationType& yield_operation_type = dialect.GetOperationType<ControlFlowDialectOperationType::YieldOperationType>();
-	const Type& boolean_type = base_dialect.GetType<BaseDialectType::BooleanType>();
-	const Type& void_type = base_dialect.GetType<BaseDialectType::VoidType>();
+	const Type& boolean_type = base_dialect.GetType(SGE_STR("Boolean"));
+	const Type& void_type = base_dialect.GetType(SGE_STR("Void"));
 
 	ResultValue boolean_result(boolean_type);
 	ResultValue void_result(void_type);

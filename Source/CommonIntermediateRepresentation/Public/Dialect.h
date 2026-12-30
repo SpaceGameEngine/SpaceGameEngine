@@ -66,18 +66,6 @@ namespace SpaceGameEngine::CommonIntermediateRepresentation
 		static COMMON_INTERMEDIATE_REPRESENTATION_API bool Judge(bool found);
 	};
 
-	struct TypeNameAlreadyExistsError
-	{
-		inline static const ErrorMessageChar pContent[] = SGE_ESTR("The type name already exists in the dialect.");
-		static COMMON_INTERMEDIATE_REPRESENTATION_API bool Judge(bool found);
-	};
-
-	struct TypeNameNotFoundError
-	{
-		inline static const ErrorMessageChar pContent[] = SGE_ESTR("The type name does not exist in the dialect.");
-		static COMMON_INTERMEDIATE_REPRESENTATION_API bool Judge(bool found);
-	};
-
 	class COMMON_INTERMEDIATE_REPRESENTATION_API Dialect : public DynamicCastHelperForBase<Dialect>
 	{
 	public:
@@ -158,76 +146,44 @@ namespace SpaceGameEngine::CommonIntermediateRepresentation
 		OperationType* QueryOperationTypeByName(const String& name);
 		const OperationType* QueryOperationTypeByName(const String& name) const;
 
-		template<typename T>
+		template<typename T, typename... Args>
 			requires std::derived_from<T, Type>
-		inline T& AddType()
+		inline T& AddType(Args&&... args)
 		{
-			UInt64 type_id = SpaceGameEngine::GetTypeId<T>();
-			SGE_CHECK(TypeAlreadyExistsError, m_Types.Contains(type_id));
-			T* new_type = DefaultAllocator::New<T>(*this);
-			SGE_CHECK(TypeNameAlreadyExistsError, m_TypesByName.Contains(new_type->GetName()));
-			m_Types.Insert(type_id, new_type);
-			m_TypesByName.Insert(new_type->GetName(), new_type);
+			T* new_type = DefaultAllocator::New<T>(*this, std::forward<Args>(args)...);
+			SGE_CHECK(TypeAlreadyExistsError, m_Types.Contains(new_type->GetName()));
+			m_Types.Insert(new_type->GetName(), new_type);
 			return *new_type;
 		}
 
-		template<typename T>
+		/*!
+		@brief Add a type to the dialect if it does not exist, otherwise return the existing type.
+		*/
+		template<typename T, typename... Args>
 			requires std::derived_from<T, Type>
-		inline bool HasType() const
+		inline T& AddTypeIfNotExists(Args&&... args)
 		{
-			UInt64 type_id = SpaceGameEngine::GetTypeId<T>();
-			return m_Types.Contains(type_id);
-		}
-
-		template<typename T>
-			requires std::derived_from<T, Type>
-		inline T& GetType()
-		{
-			UInt64 type_id = SpaceGameEngine::GetTypeId<T>();
-			auto iter = m_Types.Find(type_id);
-			SGE_CHECK(TypeNotFoundError, iter != m_Types.GetEnd());
-			return *DynamicCast<T>(*iter->m_Second);
-		}
-
-		template<typename T>
-			requires std::derived_from<T, Type>
-		inline const T& GetType() const
-		{
-			UInt64 type_id = SpaceGameEngine::GetTypeId<T>();
-			auto iter = m_Types.Find(type_id);
-			SGE_CHECK(TypeNotFoundError, iter != m_Types.GetConstEnd());
-			return *DynamicCast<const T>(*iter->m_Second);
-		}
-
-		template<typename T>
-			requires std::derived_from<T, Type>
-		inline T* QueryType()
-		{
-			UInt64 type_id = SpaceGameEngine::GetTypeId<T>();
-			auto iter = m_Types.Find(type_id);
+			T* new_type = DefaultAllocator::New<T>(*this, std::forward<Args>(args)...);
+			auto iter = m_Types.Find(new_type->GetName());
 			if (iter != m_Types.GetEnd())
-				return DynamicCast<T>(*iter->m_Second);
+			{
+				DefaultAllocator::Delete(new_type);
+				auto existed_type = DynamicCast<T>(*iter->m_Second);
+				SGE_CHECK(NullPointerError, existed_type);
+				return *existed_type;
+			}
 			else
-				return nullptr;
+			{
+				m_Types.Insert(new_type->GetName(), new_type);
+				return *new_type;
+			}
 		}
 
-		template<typename T>
-			requires std::derived_from<T, Type>
-		inline const T* QueryType() const
-		{
-			UInt64 type_id = SpaceGameEngine::GetTypeId<T>();
-			auto iter = m_Types.Find(type_id);
-			if (iter != m_Types.GetConstEnd())
-				return DynamicCast<const T>(*iter->m_Second);
-			else
-				return nullptr;
-		}
-
-		bool HasTypeByName(const String& name) const;
-		Type& GetTypeByName(const String& name);
-		const Type& GetTypeByName(const String& name) const;
-		Type* QueryTypeByName(const String& name);
-		const Type* QueryTypeByName(const String& name) const;
+		bool HasType(const String& name) const;
+		Type& GetType(const String& name);
+		const Type& GetType(const String& name) const;
+		Type* QueryType(const String& name);
+		const Type* QueryType(const String& name) const;
 
 		using DynamicCastHelperForBase<Dialect>::IsInstance;
 
@@ -239,8 +195,7 @@ namespace SpaceGameEngine::CommonIntermediateRepresentation
 		Context& m_BelongedContext;
 		HashMap<UInt64, OperationType*> m_OperationTypes;		   // type id -> operation type, own operation type
 		HashMap<String, OperationType*> m_OperationTypesByName;	   // name -> operation type
-		HashMap<UInt64, Type*> m_Types;							   // type id -> type, own type
-		HashMap<String, Type*> m_TypesByName;					   // name -> type
+		HashMap<String, Type*> m_Types;							   // name -> type, own type
 	};
 }
 
