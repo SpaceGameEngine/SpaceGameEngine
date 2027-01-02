@@ -33,14 +33,6 @@ namespace SpaceGameEngine::CommonIntermediateRepresentation::Dialects
 
 	namespace BaseDialectType
 	{
-		class COMMON_INTERMEDIATE_REPRESENTATION_API VoidType : public Type, public DynamicCastHelperForDerived<VoidType, Type>
-		{
-		public:
-			VoidType(Dialect& dialect);
-
-			using DynamicCastHelperForDerived<VoidType, Type>::IsInstance;
-		};
-
 		class COMMON_INTERMEDIATE_REPRESENTATION_API BooleanType : public Type, public DynamicCastHelperForDerived<BooleanType, Type>
 		{
 		public:
@@ -56,7 +48,6 @@ namespace SpaceGameEngine::CommonIntermediateRepresentation::Dialects
 }
 
 SGE_DECLARE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::CommonIntermediateRepresentation::Dialects::BaseDialect);
-SGE_DECLARE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::CommonIntermediateRepresentation::Dialects::BaseDialectType::VoidType);
 SGE_DECLARE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::CommonIntermediateRepresentation::Dialects::BaseDialectType::BooleanType);
 
 /*!

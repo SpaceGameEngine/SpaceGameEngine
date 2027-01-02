@@ -38,26 +38,19 @@ TEST(BaseDialect, TypesTest)
 	Context context;
 	BaseDialect& dialect = context.AddDialect<BaseDialect>();
 
-	ASSERT_TRUE(dialect.HasType(SGE_STR("Void")));
+	ASSERT_FALSE(dialect.HasType(SGE_STR("Void")));
 	ASSERT_TRUE(dialect.HasType(SGE_STR("Boolean")));
 	ASSERT_FALSE(dialect.HasType(SGE_STR("None")));
 
-	Type& void_type = dialect.GetType(SGE_STR("Void"));
 	Type& boolean_type = dialect.GetType(SGE_STR("Boolean"));
 
-	ASSERT_EQ(void_type.GetName(), SGE_STR("Void"));
 	ASSERT_EQ(boolean_type.GetName(), SGE_STR("Boolean"));
-	ASSERT_EQ(&void_type.GetBelongedDialect(), &dialect);
 	ASSERT_EQ(&boolean_type.GetBelongedDialect(), &dialect);
-	ASSERT_EQ(dialect.QueryType(SGE_STR("Void")), &void_type);
+	ASSERT_EQ(dialect.QueryType(SGE_STR("Void")), nullptr);
 	ASSERT_EQ(dialect.QueryType(SGE_STR("Boolean")), &boolean_type);
 	ASSERT_EQ(dialect.QueryType(SGE_STR("None")), nullptr);
 
-	ASSERT_TRUE(BaseDialectType::VoidType::IsInstance(void_type));
-	ASSERT_FALSE(BaseDialectType::VoidType::IsInstance(boolean_type));
 	ASSERT_TRUE(BaseDialectType::BooleanType::IsInstance(boolean_type));
-	ASSERT_FALSE(BaseDialectType::BooleanType::IsInstance(void_type));
-	ASSERT_EQ(void_type.GetTypeId(), GetTypeId<BaseDialectType::VoidType>());
 	ASSERT_EQ(boolean_type.GetTypeId(), GetTypeId<BaseDialectType::BooleanType>());
 }
 

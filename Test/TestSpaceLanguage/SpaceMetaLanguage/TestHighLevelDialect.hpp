@@ -201,27 +201,27 @@ TEST(TupleOperationType, BuildOperationTest)
 
 	Operation empty_op = OperationBuilder(tuple_operation_type).InferReturnValues().Build();
 	ASSERT_EQ(&empty_op.GetOperationType(), &tuple_operation_type);
-	ASSERT_EQ(empty_op.GetArgumentSize(), 0);
-	ASSERT_EQ(empty_op.GetResultSize(), 1);
-	ASSERT_EQ(&empty_op.GetResult(0).GetType(), &tuple_type);
-	ASSERT_EQ(empty_op.GetResult(0).GetBelongedOperation(), &empty_op);
+	ASSERT_EQ(empty_op.GetArguments().GetSize(), 0);
+	ASSERT_EQ(empty_op.GetResults().GetSize(), 1);
+	ASSERT_EQ(&empty_op.GetResults()[0]->GetType(), &tuple_type);
+	ASSERT_EQ(empty_op.GetResults()[0]->GetBelongedOperation(), &empty_op);
 	ASSERT_TRUE(empty_op.Verify());
 
 	Operation op = OperationBuilder(tuple_operation_type).AddArgument<IntegerValue>(1).AddArgument<StringValue>(SGE_STR("test")).InferReturnValues().Build();
-	ASSERT_EQ(op.GetArgumentSize(), 2);
-	ASSERT_EQ(op.GetResultSize(), 1);
-	ASSERT_EQ(&op.GetResult(0).GetType(), &tuple_type);
+	ASSERT_EQ(op.GetArguments().GetSize(), 2);
+	ASSERT_EQ(op.GetResults().GetSize(), 1);
+	ASSERT_EQ(&op.GetResults()[0]->GetType(), &tuple_type);
 	ASSERT_TRUE(op.Verify());
 
 	Operation no_result_op = OperationBuilder(tuple_operation_type).AddArgument<IntegerValue>(1).Build();
-	ASSERT_EQ(no_result_op.GetResultSize(), 0);
+	ASSERT_EQ(no_result_op.GetResults().GetSize(), 0);
 	ASSERT_FALSE(no_result_op.Verify());
 
 	Operation wrong_result_op = OperationBuilder(tuple_operation_type).AddResult(symbol_type).Build();
 	ASSERT_FALSE(wrong_result_op.Verify());
 
 	Operation extra_result_op = OperationBuilder(tuple_operation_type).AddResult(tuple_type).InferReturnValues().Build();
-	ASSERT_EQ(extra_result_op.GetResultSize(), 2);
+	ASSERT_EQ(extra_result_op.GetResults().GetSize(), 2);
 	ASSERT_FALSE(extra_result_op.Verify());
 
 	Operation nested_op = OperationBuilder(tuple_operation_type)
@@ -230,18 +230,19 @@ TEST(TupleOperationType, BuildOperationTest)
 							  .AddArgument<ReferenceValue>(symbol_result)
 							  .InferReturnValues()
 							  .Build();
-	ASSERT_EQ(nested_op.GetArgumentSize(), 3);
-	ASSERT_EQ(&DynamicCast<const ReferenceValue>(nested_op.GetArgument(1))->GetResultValue(), &tuple_result);
-	ASSERT_EQ(&DynamicCast<const ReferenceValue>(nested_op.GetArgument(2))->GetResultValue(), &symbol_result);
-	ASSERT_EQ(nested_op.GetResultSize(), 1);
-	ASSERT_EQ(&nested_op.GetResult(0).GetType(), &tuple_type);
+	ASSERT_EQ(nested_op.GetArguments().GetSize(), 3);
+	ASSERT_EQ(&DynamicCast<const ReferenceValue>(*nested_op.GetArguments()[1])->GetResultValue(), &tuple_result);
+	ASSERT_EQ(&DynamicCast<const ReferenceValue>(*nested_op.GetArguments()[2])->GetResultValue(), &symbol_result);
+	ASSERT_EQ(nested_op.GetResults().GetSize(), 1);
+	ASSERT_EQ(&nested_op.GetResults()[0]->GetType(), &tuple_type);
 	ASSERT_TRUE(nested_op.Verify());
 
 	Operation wrong_reference_op = OperationBuilder(tuple_operation_type).AddArgument<ReferenceValue>(boolean_result).InferReturnValues().Build();
-	ASSERT_EQ(wrong_reference_op.GetResultSize(), 1);
+	ASSERT_EQ(wrong_reference_op.GetResults().GetSize(), 0);
 	ASSERT_FALSE(wrong_reference_op.Verify());
 
 	Operation wrong_argument_op = OperationBuilder(tuple_operation_type).AddArgument<BlockValue>(List<Operation>{}).InferReturnValues().Build();
+	ASSERT_EQ(wrong_argument_op.GetResults().GetSize(), 0);
 	ASSERT_FALSE(wrong_argument_op.Verify());
 }
 
@@ -317,25 +318,27 @@ TEST(SymbolOperationType, BuildOperationTest)
 
 	Operation op = OperationBuilder(symbol_operation_type).AddArgument<StringValue>(SGE_STR("symbol")).InferReturnValues().Build();
 	ASSERT_EQ(&op.GetOperationType(), &symbol_operation_type);
-	ASSERT_EQ(op.GetArgumentSize(), 1);
-	ASSERT_EQ(DynamicCast<const StringValue>(op.GetArgument(0))->GetValue(), SGE_STR("symbol"));
-	ASSERT_EQ(op.GetResultSize(), 1);
-	ASSERT_EQ(&op.GetResult(0).GetType(), &symbol_type);
-	ASSERT_EQ(op.GetResult(0).GetBelongedOperation(), &op);
+	ASSERT_EQ(op.GetArguments().GetSize(), 1);
+	ASSERT_EQ(DynamicCast<const StringValue>(*op.GetArguments()[0])->GetValue(), SGE_STR("symbol"));
+	ASSERT_EQ(op.GetResults().GetSize(), 1);
+	ASSERT_EQ(&op.GetResults()[0]->GetType(), &symbol_type);
+	ASSERT_EQ(op.GetResults()[0]->GetBelongedOperation(), &op);
 	ASSERT_TRUE(op.Verify());
 
 	Operation no_argument_op = OperationBuilder(symbol_operation_type).InferReturnValues().Build();
-	ASSERT_EQ(no_argument_op.GetResultSize(), 1);
+	ASSERT_EQ(no_argument_op.GetResults().GetSize(), 0);
 	ASSERT_FALSE(no_argument_op.Verify());
 
 	Operation empty_name_op = OperationBuilder(symbol_operation_type).AddArgument<StringValue>(SGE_STR("")).InferReturnValues().Build();
+	ASSERT_EQ(empty_name_op.GetResults().GetSize(), 0);
 	ASSERT_FALSE(empty_name_op.Verify());
 
 	Operation wrong_argument_op = OperationBuilder(symbol_operation_type).AddArgument<IntegerValue>(1).InferReturnValues().Build();
+	ASSERT_EQ(wrong_argument_op.GetResults().GetSize(), 0);
 	ASSERT_FALSE(wrong_argument_op.Verify());
 
 	Operation no_result_op = OperationBuilder(symbol_operation_type).AddArgument<StringValue>(SGE_STR("symbol")).Build();
-	ASSERT_EQ(no_result_op.GetResultSize(), 0);
+	ASSERT_EQ(no_result_op.GetResults().GetSize(), 0);
 	ASSERT_FALSE(no_result_op.Verify());
 
 	Operation wrong_result_op = OperationBuilder(symbol_operation_type).AddArgument<StringValue>(SGE_STR("symbol")).AddResult(tuple_type).Build();

@@ -73,11 +73,9 @@ namespace SpaceGameEngine::CommonIntermediateRepresentation
 
 		const OperationType& GetOperationType() const;
 
-		SizeType GetArgumentSize() const;
-		const Value& GetArgument(SizeType index) const;
+		const Vector<const Value*>& GetArguments() const;
 
-		SizeType GetResultSize() const;
-		const ResultValue& GetResult(SizeType index) const;
+		const Vector<const ResultValue*>& GetResults() const;
 
 		const DictionaryAttribute& GetAttributes() const;
 
@@ -102,6 +100,12 @@ namespace SpaceGameEngine::CommonIntermediateRepresentation
 	{
 	public:
 		virtual Optional<Vector<const Type*>> InferReturnTypes(const Vector<const Value*>& arguments) const = 0;
+	};
+
+	class COMMON_INTERMEDIATE_REPRESENTATION_API GetRunnableBlockOperationTypeInterface
+	{
+	public:
+		virtual Vector<const BlockValue*> GetRunnableBlocks(const Operation& operation) const = 0;
 	};
 
 	struct OperationBuilderBuildTwiceError
@@ -134,6 +138,9 @@ namespace SpaceGameEngine::CommonIntermediateRepresentation
 			return *this;
 		}
 
+		/*!
+		@brief Infer the return values based on the arguments. The operation type must implement the InferReturnTypeOperationTypeInterface and the arguments must be verified successfully.
+		*/
 		OperationBuilder& InferReturnValues();
 
 		Operation Build();
@@ -149,7 +156,7 @@ namespace SpaceGameEngine::CommonIntermediateRepresentation
 
 SGE_DECLARE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::CommonIntermediateRepresentation::OperationType);
 SGE_DECLARE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::CommonIntermediateRepresentation::InferReturnTypeOperationTypeInterface);
-
+SGE_DECLARE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::CommonIntermediateRepresentation::GetRunnableBlockOperationTypeInterface);
 /*!
 @}
 */

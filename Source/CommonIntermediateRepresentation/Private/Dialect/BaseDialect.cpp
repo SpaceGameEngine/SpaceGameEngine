@@ -22,18 +22,10 @@ using namespace SpaceGameEngine::CommonIntermediateRepresentation::Dialects;
 BaseDialect::BaseDialect(Context& context)
 	: Dialect(SGE_STR("Base"), context)
 {
-	AddType<BaseDialectType::VoidType>();
 	AddType<BaseDialectType::BooleanType>();
 }
 
 SGE_DEFINE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::CommonIntermediateRepresentation::Dialects::BaseDialect);
-
-BaseDialectType::VoidType::VoidType(Dialect& dialect)
-	: Type(SGE_STR("Void"), dialect)
-{
-}
-
-SGE_DEFINE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::CommonIntermediateRepresentation::Dialects::BaseDialectType::VoidType);
 
 BaseDialectType::BooleanType::BooleanType(Dialect& dialect)
 	: Type(SGE_STR("Boolean"), dialect)

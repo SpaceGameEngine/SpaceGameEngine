@@ -205,6 +205,17 @@ public:
 	{
 	}
 
+	// string values are invalid arguments
+	inline bool VerifyArguments(const Vector<const Value*>& arguments) const override
+	{
+		for (auto iter = arguments.GetConstBegin(); iter != arguments.GetConstEnd(); ++iter)
+		{
+			if (StringValue::IsInstance(**iter))
+				return false;
+		}
+		return true;
+	}
+
 	// returns one result per argument, fails when there is no argument
 	inline Optional<Vector<const Type*>> InferReturnTypes(const Vector<const Value*>& arguments) const override
 	{
@@ -251,13 +262,13 @@ TEST(OperationBuilder, AddArgumentTest)
 	OperationType& operation_type = dialect.GetOperationType<OperationType1ForTestOperationType>();
 
 	Operation op = OperationBuilder(operation_type).AddArgument<IntegerValue>(1).AddArgument<StringValue>(SGE_STR("test")).AddArgument<BooleanValue>(true).Build();
-	ASSERT_EQ(op.GetArgumentSize(), 3);
-	ASSERT_EQ(op.GetResultSize(), 0);
-	ASSERT_EQ(DynamicCast<const IntegerValue>(op.GetArgument(0))->GetValue(), 1);
-	ASSERT_EQ(DynamicCast<const StringValue>(op.GetArgument(1))->GetValue(), SGE_STR("test"));
-	ASSERT_EQ(DynamicCast<const BooleanValue>(op.GetArgument(2))->GetValue(), true);
-	for (SizeType i = 0; i < op.GetArgumentSize(); ++i)
-		ASSERT_EQ(op.GetArgument(i).GetBelongedOperation(), &op);
+	ASSERT_EQ(op.GetArguments().GetSize(), 3);
+	ASSERT_EQ(op.GetResults().GetSize(), 0);
+	ASSERT_EQ(DynamicCast<const IntegerValue>(*op.GetArguments()[0])->GetValue(), 1);
+	ASSERT_EQ(DynamicCast<const StringValue>(*op.GetArguments()[1])->GetValue(), SGE_STR("test"));
+	ASSERT_EQ(DynamicCast<const BooleanValue>(*op.GetArguments()[2])->GetValue(), true);
+	for (SizeType i = 0; i < op.GetArguments().GetSize(); ++i)
+		ASSERT_EQ(op.GetArguments()[i]->GetBelongedOperation(), &op);
 }
 
 TEST(OperationBuilder, AddResultTest)
@@ -268,13 +279,13 @@ TEST(OperationBuilder, AddResultTest)
 	Type& type = dialect.GetType(SGE_STR("TypeForTestOperation"));
 
 	Operation op = OperationBuilder(operation_type).AddResult(type).AddResult(type).Build();
-	ASSERT_EQ(op.GetArgumentSize(), 0);
-	ASSERT_EQ(op.GetResultSize(), 2);
-	ASSERT_NE(&op.GetResult(0), &op.GetResult(1));
-	for (SizeType i = 0; i < op.GetResultSize(); ++i)
+	ASSERT_EQ(op.GetArguments().GetSize(), 0);
+	ASSERT_EQ(op.GetResults().GetSize(), 2);
+	ASSERT_NE(op.GetResults()[0], op.GetResults()[1]);
+	for (SizeType i = 0; i < op.GetResults().GetSize(); ++i)
 	{
-		ASSERT_EQ(&op.GetResult(i).GetType(), &type);
-		ASSERT_EQ(op.GetResult(i).GetBelongedOperation(), &op);
+		ASSERT_EQ(&op.GetResults()[i]->GetType(), &type);
+		ASSERT_EQ(op.GetResults()[i]->GetBelongedOperation(), &op);
 	}
 }
 
@@ -320,20 +331,28 @@ TEST(OperationBuilder, InferReturnValuesTest)
 	ASSERT_EQ(operation_type.QueryInterface<InferReturnTypeOperationTypeInterface>(), nullptr);
 
 	Operation op1 = OperationBuilder(infer_operation_type).AddArgument<IntegerValue>(1).AddArgument<BooleanValue>(true).InferReturnValues().Build();
-	ASSERT_EQ(op1.GetResultSize(), 2);
-	ASSERT_EQ(&op1.GetResult(0).GetType(), &type);
-	ASSERT_EQ(&op1.GetResult(1).GetType(), &type);
-	ASSERT_EQ(op1.GetResult(0).GetBelongedOperation(), &op1);
-	ASSERT_EQ(op1.GetResult(1).GetBelongedOperation(), &op1);
+	ASSERT_EQ(op1.GetResults().GetSize(), 2);
+	ASSERT_EQ(&op1.GetResults()[0]->GetType(), &type);
+	ASSERT_EQ(&op1.GetResults()[1]->GetType(), &type);
+	ASSERT_EQ(op1.GetResults()[0]->GetBelongedOperation(), &op1);
+	ASSERT_EQ(op1.GetResults()[1]->GetBelongedOperation(), &op1);
 
 	Operation op2 = OperationBuilder(infer_operation_type).InferReturnValues().Build();
-	ASSERT_EQ(op2.GetResultSize(), 0);
+	ASSERT_EQ(op2.GetResults().GetSize(), 0);
 
 	Operation op3 = OperationBuilder(infer_operation_type).AddArgument<IntegerValue>(1).AddResult(type).InferReturnValues().Build();
-	ASSERT_EQ(op3.GetResultSize(), 2);
+	ASSERT_EQ(op3.GetResults().GetSize(), 2);
 
 	Operation op4 = OperationBuilder(operation_type).AddArgument<IntegerValue>(1).InferReturnValues().Build();
-	ASSERT_EQ(op4.GetResultSize(), 0);
+	ASSERT_EQ(op4.GetResults().GetSize(), 0);
+
+	// the return values are not inferred when the arguments are invalid
+	Operation op5 = OperationBuilder(infer_operation_type).AddArgument<IntegerValue>(1).AddArgument<StringValue>(SGE_STR("test")).InferReturnValues().Build();
+	ASSERT_EQ(op5.GetArguments().GetSize(), 2);
+	ASSERT_EQ(op5.GetResults().GetSize(), 0);
+
+	Operation op6 = OperationBuilder(infer_operation_type).AddArgument<StringValue>(SGE_STR("test")).AddResult(type).InferReturnValues().Build();
+	ASSERT_EQ(op6.GetResults().GetSize(), 1);
 }
 
 TEST(OperationBuilder, BuildTest)
@@ -345,16 +364,16 @@ TEST(OperationBuilder, BuildTest)
 
 	Operation empty_op = OperationBuilder(operation_type).Build();
 	ASSERT_EQ(&empty_op.GetOperationType(), &operation_type);
-	ASSERT_EQ(empty_op.GetArgumentSize(), 0);
-	ASSERT_EQ(empty_op.GetResultSize(), 0);
+	ASSERT_EQ(empty_op.GetArguments().GetSize(), 0);
+	ASSERT_EQ(empty_op.GetResults().GetSize(), 0);
 	ASSERT_TRUE(empty_op.Verify());
 
 	OperationBuilder builder(operation_type);
 	builder.AddArgument<IntegerValue>(1).AddArgument<StringValue>(SGE_STR("test")).AddResult(type);
 	Operation op = builder.Build();
 	ASSERT_EQ(&op.GetOperationType(), &operation_type);
-	ASSERT_EQ(op.GetArgumentSize(), 2);
-	ASSERT_EQ(op.GetResultSize(), 1);
+	ASSERT_EQ(op.GetArguments().GetSize(), 2);
+	ASSERT_EQ(op.GetResults().GetSize(), 1);
 	ASSERT_TRUE(op.Verify());
 }
 
@@ -366,13 +385,13 @@ TEST(Operation, MoveConstructionTest)
 	Type& type = dialect.GetType(SGE_STR("TypeForTestOperation"));
 
 	Operation op1 = OperationBuilder(operation_type).AddArgument<IntegerValue>(1).AddResult(type).AddAttribute<BooleanAttribute>(SGE_STR("flag"), true).Build();
-	const Value* pargument = &op1.GetArgument(0);
-	const ResultValue* presult = &op1.GetResult(0);
+	const Value* pargument = op1.GetArguments()[0];
+	const ResultValue* presult = op1.GetResults()[0];
 	ASSERT_EQ(pargument->GetBelongedOperation(), &op1);
 	ASSERT_EQ(presult->GetBelongedOperation(), &op1);
 	ASSERT_EQ(&op1.GetOperationType(), &operation_type);
-	ASSERT_EQ(op1.GetArgumentSize(), 1);
-	ASSERT_EQ(op1.GetResultSize(), 1);
+	ASSERT_EQ(op1.GetArguments().GetSize(), 1);
+	ASSERT_EQ(op1.GetResults().GetSize(), 1);
 	ASSERT_EQ(DynamicCast<const IntegerValue>(*pargument)->GetValue(), 1);
 	ASSERT_EQ(&presult->GetType(), &type);
 	const Attribute* pflag1 = op1.GetAttributes().QueryAttribute(SGE_STR("flag"));
@@ -383,12 +402,12 @@ TEST(Operation, MoveConstructionTest)
 
 	Operation op2(std::move(op1));
 	ASSERT_EQ(&op2.GetOperationType(), &operation_type);
-	ASSERT_EQ(op2.GetArgumentSize(), 1);
-	ASSERT_EQ(op2.GetResultSize(), 1);
-	ASSERT_EQ(&op2.GetArgument(0), pargument);
-	ASSERT_EQ(&op2.GetResult(0), presult);
-	ASSERT_EQ(op2.GetArgument(0).GetBelongedOperation(), &op2);
-	ASSERT_EQ(op2.GetResult(0).GetBelongedOperation(), &op2);
+	ASSERT_EQ(op2.GetArguments().GetSize(), 1);
+	ASSERT_EQ(op2.GetResults().GetSize(), 1);
+	ASSERT_EQ(op2.GetArguments()[0], pargument);
+	ASSERT_EQ(op2.GetResults()[0], presult);
+	ASSERT_EQ(op2.GetArguments()[0]->GetBelongedOperation(), &op2);
+	ASSERT_EQ(op2.GetResults()[0]->GetBelongedOperation(), &op2);
 	const Attribute* pflag = op2.GetAttributes().QueryAttribute(SGE_STR("flag"));
 	ASSERT_NE(pflag, nullptr);
 	ASSERT_TRUE(DynamicCast<const BooleanAttribute>(*pflag)->GetValue());
@@ -417,11 +436,11 @@ TEST(Operation, MoveAssignmentTest)
 	OperationType& operation_type2 = dialect.GetOperationType<VerifyFailedOperationTypeForTestOperation>();
 
 	Operation op1 = OperationBuilder(operation_type).AddArgument<IntegerValue>(1).AddResult(type).AddAttribute<BooleanAttribute>(SGE_STR("flag"), true).Build();
-	const Value* pargument = &op1.GetArgument(0);
-	const ResultValue* presult = &op1.GetResult(0);
+	const Value* pargument = op1.GetArguments()[0];
+	const ResultValue* presult = op1.GetResults()[0];
 	ASSERT_EQ(&op1.GetOperationType(), &operation_type);
-	ASSERT_EQ(op1.GetArgumentSize(), 1);
-	ASSERT_EQ(op1.GetResultSize(), 1);
+	ASSERT_EQ(op1.GetArguments().GetSize(), 1);
+	ASSERT_EQ(op1.GetResults().GetSize(), 1);
 	ASSERT_EQ(DynamicCast<const IntegerValue>(*pargument)->GetValue(), 1);
 	ASSERT_EQ(&presult->GetType(), &type);
 	ASSERT_EQ(pargument->GetBelongedOperation(), &op1);
@@ -435,16 +454,16 @@ TEST(Operation, MoveAssignmentTest)
 
 	Operation op2 = OperationBuilder(operation_type2).AddArgument<BooleanValue>(true).AddArgument<IntegerValue>(2).AddResult(type).AddResult(type).AddAttribute<IntegerAttribute>(SGE_STR("int"), 1).Build();
 	ASSERT_EQ(&op2.GetOperationType(), &operation_type2);
-	ASSERT_EQ(op2.GetArgumentSize(), 2);
-	ASSERT_EQ(op2.GetResultSize(), 2);
-	ASSERT_TRUE(DynamicCast<const BooleanValue>(op2.GetArgument(0))->GetValue());
-	ASSERT_EQ(DynamicCast<const IntegerValue>(op2.GetArgument(1))->GetValue(), 2);
-	ASSERT_EQ(&op2.GetResult(0).GetType(), &type);
-	ASSERT_EQ(&op2.GetResult(1).GetType(), &type);
-	ASSERT_EQ(op2.GetArgument(0).GetBelongedOperation(), &op2);
-	ASSERT_EQ(op2.GetArgument(1).GetBelongedOperation(), &op2);
-	ASSERT_EQ(op2.GetResult(0).GetBelongedOperation(), &op2);
-	ASSERT_EQ(op2.GetResult(1).GetBelongedOperation(), &op2);
+	ASSERT_EQ(op2.GetArguments().GetSize(), 2);
+	ASSERT_EQ(op2.GetResults().GetSize(), 2);
+	ASSERT_TRUE(DynamicCast<const BooleanValue>(*op2.GetArguments()[0])->GetValue());
+	ASSERT_EQ(DynamicCast<const IntegerValue>(*op2.GetArguments()[1])->GetValue(), 2);
+	ASSERT_EQ(&op2.GetResults()[0]->GetType(), &type);
+	ASSERT_EQ(&op2.GetResults()[1]->GetType(), &type);
+	ASSERT_EQ(op2.GetArguments()[0]->GetBelongedOperation(), &op2);
+	ASSERT_EQ(op2.GetArguments()[1]->GetBelongedOperation(), &op2);
+	ASSERT_EQ(op2.GetResults()[0]->GetBelongedOperation(), &op2);
+	ASSERT_EQ(op2.GetResults()[1]->GetBelongedOperation(), &op2);
 	const Attribute* pint2 = op2.GetAttributes().QueryAttribute(SGE_STR("int"));
 	ASSERT_NE(pint2, nullptr);
 	ASSERT_EQ(DynamicCast<const IntegerAttribute>(*pint2)->GetValue(), 1);
@@ -454,13 +473,13 @@ TEST(Operation, MoveAssignmentTest)
 
 	op2 = std::move(op1);
 	ASSERT_EQ(&op2.GetOperationType(), &operation_type);
-	ASSERT_EQ(op2.GetArgumentSize(), 1);
-	ASSERT_EQ(op2.GetResultSize(), 1);
-	ASSERT_EQ(&op2.GetArgument(0), pargument);
-	ASSERT_EQ(&op2.GetResult(0), presult);
-	ASSERT_EQ(DynamicCast<const IntegerValue>(op2.GetArgument(0))->GetValue(), 1);
-	ASSERT_EQ(op2.GetArgument(0).GetBelongedOperation(), &op2);
-	ASSERT_EQ(op2.GetResult(0).GetBelongedOperation(), &op2);
+	ASSERT_EQ(op2.GetArguments().GetSize(), 1);
+	ASSERT_EQ(op2.GetResults().GetSize(), 1);
+	ASSERT_EQ(op2.GetArguments()[0], pargument);
+	ASSERT_EQ(op2.GetResults()[0], presult);
+	ASSERT_EQ(DynamicCast<const IntegerValue>(*op2.GetArguments()[0])->GetValue(), 1);
+	ASSERT_EQ(op2.GetArguments()[0]->GetBelongedOperation(), &op2);
+	ASSERT_EQ(op2.GetResults()[0]->GetBelongedOperation(), &op2);
 	ASSERT_EQ(op2.GetAttributes().QueryAttribute(SGE_STR("int")), nullptr);
 	const Attribute* pflag = op2.GetAttributes().QueryAttribute(SGE_STR("flag"));
 	ASSERT_NE(pflag, nullptr);
@@ -510,26 +529,26 @@ TEST(Operation, GetBelongedBlockTest)
 		ASSERT_EQ(iter->GetBelongedBlock(), &block);
 }
 
-TEST(Operation, GetArgumentTest)
+TEST(Operation, GetArgumentsTest)
 {
 	Context context;
 	Dialect& dialect = context.AddDialect<DialectForTestOperation>();
 	OperationType& operation_type = dialect.GetOperationType<OperationType1ForTestOperationType>();
 
 	Operation empty_op = OperationBuilder(operation_type).Build();
-	ASSERT_EQ(empty_op.GetArgumentSize(), 0);
+	ASSERT_EQ(empty_op.GetArguments().GetSize(), 0);
 
 	Operation op = OperationBuilder(operation_type).AddArgument<IntegerValue>(42).AddArgument<StringValue>(SGE_STR("test")).Build();
-	ASSERT_EQ(op.GetArgumentSize(), 2);
-	ASSERT_TRUE(IntegerValue::IsInstance(op.GetArgument(0)));
-	ASSERT_EQ(DynamicCast<const IntegerValue>(op.GetArgument(0))->GetValue(), 42);
-	ASSERT_TRUE(StringValue::IsInstance(op.GetArgument(1)));
-	ASSERT_EQ(DynamicCast<const StringValue>(op.GetArgument(1))->GetValue(), SGE_STR("test"));
-	ASSERT_EQ(op.GetArgument(0).GetBelongedOperation(), &op);
-	ASSERT_EQ(op.GetArgument(1).GetBelongedOperation(), &op);
+	ASSERT_EQ(op.GetArguments().GetSize(), 2);
+	ASSERT_TRUE(IntegerValue::IsInstance(*op.GetArguments()[0]));
+	ASSERT_EQ(DynamicCast<const IntegerValue>(*op.GetArguments()[0])->GetValue(), 42);
+	ASSERT_TRUE(StringValue::IsInstance(*op.GetArguments()[1]));
+	ASSERT_EQ(DynamicCast<const StringValue>(*op.GetArguments()[1])->GetValue(), SGE_STR("test"));
+	ASSERT_EQ(op.GetArguments()[0]->GetBelongedOperation(), &op);
+	ASSERT_EQ(op.GetArguments()[1]->GetBelongedOperation(), &op);
 }
 
-TEST(Operation, GetResultTest)
+TEST(Operation, GetResultsTest)
 {
 	Context context;
 	Dialect& dialect = context.AddDialect<DialectForTestOperation>();
@@ -537,15 +556,15 @@ TEST(Operation, GetResultTest)
 	Type& type = dialect.GetType(SGE_STR("TypeForTestOperation"));
 
 	Operation empty_op = OperationBuilder(operation_type).Build();
-	ASSERT_EQ(empty_op.GetResultSize(), 0);
+	ASSERT_EQ(empty_op.GetResults().GetSize(), 0);
 
 	Operation op = OperationBuilder(operation_type).AddResult(type).AddResult(type).Build();
-	ASSERT_EQ(op.GetResultSize(), 2);
-	ASSERT_EQ(&op.GetResult(0).GetType(), &type);
-	ASSERT_EQ(&op.GetResult(1).GetType(), &type);
-	ASSERT_NE(&op.GetResult(0), &op.GetResult(1));
-	ASSERT_EQ(op.GetResult(0).GetBelongedOperation(), &op);
-	ASSERT_EQ(op.GetResult(1).GetBelongedOperation(), &op);
+	ASSERT_EQ(op.GetResults().GetSize(), 2);
+	ASSERT_EQ(&op.GetResults()[0]->GetType(), &type);
+	ASSERT_EQ(&op.GetResults()[1]->GetType(), &type);
+	ASSERT_NE(op.GetResults()[0], op.GetResults()[1]);
+	ASSERT_EQ(op.GetResults()[0]->GetBelongedOperation(), &op);
+	ASSERT_EQ(op.GetResults()[1]->GetBelongedOperation(), &op);
 }
 
 TEST(Operation, GetAttributesTest)

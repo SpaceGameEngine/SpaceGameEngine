@@ -107,26 +107,14 @@ const SpaceGameEngine::CommonIntermediateRepresentation::OperationType& Operatio
 	return *m_OperationType;
 }
 
-SpaceGameEngine::SizeType Operation::GetArgumentSize() const
+const SpaceGameEngine::Vector<const SpaceGameEngine::CommonIntermediateRepresentation::Value*>& Operation::GetArguments() const
 {
-	return m_Arguments.GetSize();
+	return m_Arguments;
 }
 
-const Value& Operation::GetArgument(SizeType index) const
+const SpaceGameEngine::Vector<const SpaceGameEngine::CommonIntermediateRepresentation::ResultValue*>& Operation::GetResults() const
 {
-	SGE_ASSERT(InvalidValueError, index, 0, m_Arguments.GetSize() - 1);
-	return *m_Arguments[index];
-}
-
-SpaceGameEngine::SizeType Operation::GetResultSize() const
-{
-	return m_Results.GetSize();
-}
-
-const ResultValue& Operation::GetResult(SizeType index) const
-{
-	SGE_ASSERT(InvalidValueError, index, 0, m_Results.GetSize() - 1);
-	return *m_Results[index];
+	return m_Results;
 }
 
 bool Operation::Verify() const
@@ -158,6 +146,7 @@ void Operation::SetBelongedBlock(const BlockValue& block)
 }
 
 SGE_DEFINE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::CommonIntermediateRepresentation::InferReturnTypeOperationTypeInterface);
+SGE_DEFINE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::CommonIntermediateRepresentation::GetRunnableBlockOperationTypeInterface);
 
 bool OperationBuilderBuildTwiceError::Judge(bool built)
 {
@@ -179,7 +168,7 @@ SpaceGameEngine::CommonIntermediateRepresentation::OperationBuilder& OperationBu
 SpaceGameEngine::CommonIntermediateRepresentation::OperationBuilder& OperationBuilder::InferReturnValues()
 {
 	auto infer_result_type_interface = m_OperationType->QueryInterface<InferReturnTypeOperationTypeInterface>();
-	if (infer_result_type_interface)
+	if (infer_result_type_interface && m_OperationType->VerifyArguments(m_Arguments))
 	{
 		auto return_types = infer_result_type_interface->InferReturnTypes(m_Arguments);
 		if (return_types.HasValue())

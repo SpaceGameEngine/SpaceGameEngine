@@ -119,10 +119,10 @@ TEST(Value, GetBelongedOperationTest)
 					   .AddArgument<IntegerValue>(42)
 					   .AddResult(GetTypeForTestValue(context))
 					   .Build();
-	ASSERT_NE(op.GetArgument(0).GetBelongedOperation(), nullptr);
-	ASSERT_EQ(op.GetArgument(0).GetBelongedOperation(), &op);
-	ASSERT_NE(op.GetResult(0).GetBelongedOperation(), nullptr);
-	ASSERT_EQ(op.GetResult(0).GetBelongedOperation(), &op);
+	ASSERT_NE(op.GetArguments()[0]->GetBelongedOperation(), nullptr);
+	ASSERT_EQ(op.GetArguments()[0]->GetBelongedOperation(), &op);
+	ASSERT_NE(op.GetResults()[0]->GetBelongedOperation(), nullptr);
+	ASSERT_EQ(op.GetResults()[0]->GetBelongedOperation(), &op);
 }
 
 TEST(Value, DynamicCastTest)
@@ -435,13 +435,13 @@ TEST(BlockValue, GetOperationsTest)
 	const Operation& op1 = *block_value_with_ops.GetOperations().GetBegin();
 	const Operation& op2 = *(block_value_with_ops.GetOperations().GetBegin() + 1);
 	ASSERT_EQ(&op1.GetOperationType(), &operation_type);
-	ASSERT_EQ(op1.GetArgumentSize(), 1);
-	ASSERT_EQ(DynamicCast<const IntegerValue>(op1.GetArgument(0))->GetValue(), 1);
-	ASSERT_EQ(op1.GetArgument(0).GetBelongedOperation(), &op1);
+	ASSERT_EQ(op1.GetArguments().GetSize(), 1);
+	ASSERT_EQ(DynamicCast<const IntegerValue>(*op1.GetArguments()[0])->GetValue(), 1);
+	ASSERT_EQ(op1.GetArguments()[0]->GetBelongedOperation(), &op1);
 	ASSERT_EQ(&op2.GetOperationType(), &operation_type);
-	ASSERT_EQ(op2.GetArgumentSize(), 1);
-	ASSERT_EQ(DynamicCast<const IntegerValue>(op2.GetArgument(0))->GetValue(), 2);
-	ASSERT_EQ(op2.GetArgument(0).GetBelongedOperation(), &op2);
+	ASSERT_EQ(op2.GetArguments().GetSize(), 1);
+	ASSERT_EQ(DynamicCast<const IntegerValue>(*op2.GetArguments()[0])->GetValue(), 2);
+	ASSERT_EQ(op2.GetArguments()[0]->GetBelongedOperation(), &op2);
 	ASSERT_EQ(op1.GetBelongedBlock(), &block_value_with_ops);
 	ASSERT_EQ(op2.GetBelongedBlock(), &block_value_with_ops);
 }

@@ -40,7 +40,7 @@ namespace SpaceGameEngine::CommonIntermediateRepresentation::Dialects
 	{
 		class COMMON_INTERMEDIATE_REPRESENTATION_API IfOperationType : public OperationType,
 																	   public DynamicCastHelperForDerived<IfOperationType, OperationType>,
-																	   public Interfaces<IfOperationType, InferReturnTypeOperationTypeInterface>
+																	   public Interfaces<IfOperationType, InferReturnTypeOperationTypeInterface, GetRunnableBlockOperationTypeInterface>
 		{
 		public:
 			IfOperationType(Dialect& dialect);
@@ -50,12 +50,14 @@ namespace SpaceGameEngine::CommonIntermediateRepresentation::Dialects
 
 			virtual Optional<Vector<const Type*>> InferReturnTypes(const Vector<const Value*>& arguments) const override;
 
+			virtual Vector<const BlockValue*> GetRunnableBlocks(const Operation& operation) const override;
+
 			using DynamicCastHelperForDerived<IfOperationType, OperationType>::IsInstance;
 		};
 
 		class COMMON_INTERMEDIATE_REPRESENTATION_API WhileOperationType : public OperationType,
 																		  public DynamicCastHelperForDerived<WhileOperationType, OperationType>,
-																		  public Interfaces<WhileOperationType, InferReturnTypeOperationTypeInterface>
+																		  public Interfaces<WhileOperationType, InferReturnTypeOperationTypeInterface, GetRunnableBlockOperationTypeInterface>
 		{
 		public:
 			WhileOperationType(Dialect& dialect);
@@ -64,6 +66,8 @@ namespace SpaceGameEngine::CommonIntermediateRepresentation::Dialects
 			virtual bool VerifyResults(const Vector<const ResultValue*>& results, const Vector<const Value*>& arguments) const override;
 
 			virtual Optional<Vector<const Type*>> InferReturnTypes(const Vector<const Value*>& arguments) const override;
+
+			virtual Vector<const BlockValue*> GetRunnableBlocks(const Operation& operation) const override;
 
 			using DynamicCastHelperForDerived<WhileOperationType, OperationType>::IsInstance;
 		};
@@ -84,9 +88,9 @@ namespace SpaceGameEngine::CommonIntermediateRepresentation::Dialects
 		namespace Detail
 		{
 			/*!
-			@brief Get the types of values yielded from a block. If the block has no top-level yield operation, return the vector with a single VoidType. The valid block should not have multiple top-level yield operations, in that case, the result will be a empty vector.
+			@brief Get the types of values yielded from a block. If the block has no top-level yield operation, return an empty vector. The valid block should not have multiple top-level yield operations, in that case, the result will be an empty optional.
 			*/
-			COMMON_INTERMEDIATE_REPRESENTATION_API Vector<const Type*> GetYieldValueTypesFromBlock(const BlockValue& block, const Context& context);
+			COMMON_INTERMEDIATE_REPRESENTATION_API Optional<Vector<const Type*>> GetYieldValueTypesFromBlock(const BlockValue& block);
 		}
 	}
 }

@@ -53,8 +53,8 @@ bool ControlFlowDialectOperationType::IfOperationType::VerifyArguments(const Vec
 		return false;
 	if (!pthen_block_value->Verify())
 		return false;
-	auto then_block_yield_value_types = ControlFlowDialectOperationType::Detail::GetYieldValueTypesFromBlock(*pthen_block_value, GetBelongedDialect().GetBelongedContext());
-	if (then_block_yield_value_types.GetSize() == 0)
+	auto then_block_yield_value_types = ControlFlowDialectOperationType::Detail::GetYieldValueTypesFromBlock(*pthen_block_value);
+	if (!then_block_yield_value_types.HasValue())
 		return false;
 
 	if (arguments_size == 3)	// have else
@@ -64,8 +64,8 @@ bool ControlFlowDialectOperationType::IfOperationType::VerifyArguments(const Vec
 			return false;
 		if (!pelse_block_value->Verify())
 			return false;
-		auto else_block_yield_value_types = ControlFlowDialectOperationType::Detail::GetYieldValueTypesFromBlock(*pelse_block_value, GetBelongedDialect().GetBelongedContext());
-		if (else_block_yield_value_types.GetSize() == 0)
+		auto else_block_yield_value_types = ControlFlowDialectOperationType::Detail::GetYieldValueTypesFromBlock(*pelse_block_value);
+		if (!else_block_yield_value_types.HasValue())
 			return false;
 		if (then_block_yield_value_types != else_block_yield_value_types)
 			return false;
@@ -76,7 +76,7 @@ bool ControlFlowDialectOperationType::IfOperationType::VerifyArguments(const Vec
 
 bool ControlFlowDialectOperationType::IfOperationType::VerifyResults(const Vector<const ResultValue*>& results, const Vector<const Value*>& arguments) const
 {
-	auto then_block_yield_value_types = ControlFlowDialectOperationType::Detail::GetYieldValueTypesFromBlock(*DynamicCast<BlockValue>(*arguments[1]), GetBelongedDialect().GetBelongedContext());
+	auto then_block_yield_value_types = ControlFlowDialectOperationType::Detail::GetYieldValueTypesFromBlock(*DynamicCast<BlockValue>(*arguments[1])).Get();
 	if (results.GetSize() != then_block_yield_value_types.GetSize())
 		return false;
 	for (SizeType i = 0; i < results.GetSize(); ++i)
@@ -89,7 +89,17 @@ bool ControlFlowDialectOperationType::IfOperationType::VerifyResults(const Vecto
 
 SpaceGameEngine::Optional<SpaceGameEngine::Vector<const SpaceGameEngine::CommonIntermediateRepresentation::Type*>> ControlFlowDialectOperationType::IfOperationType::InferReturnTypes(const Vector<const Value*>& arguments) const
 {
-	return ControlFlowDialectOperationType::Detail::GetYieldValueTypesFromBlock(*DynamicCast<BlockValue>(*arguments[1]), GetBelongedDialect().GetBelongedContext());
+	return ControlFlowDialectOperationType::Detail::GetYieldValueTypesFromBlock(*DynamicCast<BlockValue>(*arguments[1]));
+}
+
+SpaceGameEngine::Vector<const SpaceGameEngine::CommonIntermediateRepresentation::BlockValue*> ControlFlowDialectOperationType::IfOperationType::GetRunnableBlocks(const Operation& operation) const
+{
+	const auto& arguments = operation.GetArguments();
+	if (arguments.GetSize() == 3)	 // have else
+		return {DynamicCast<BlockValue>(*arguments[1]),
+				DynamicCast<BlockValue>(*arguments[2])};
+	else
+		return {DynamicCast<BlockValue>(*arguments[1])};
 }
 
 SGE_DEFINE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::CommonIntermediateRepresentation::Dialects::ControlFlowDialectOperationType::IfOperationType);
@@ -115,8 +125,8 @@ bool ControlFlowDialectOperationType::WhileOperationType::VerifyArguments(const 
 		return false;
 	if (!pbody_block_value->Verify())
 		return false;
-	auto body_block_yield_value_types = ControlFlowDialectOperationType::Detail::GetYieldValueTypesFromBlock(*pbody_block_value, GetBelongedDialect().GetBelongedContext());
-	if (body_block_yield_value_types.GetSize() == 0)
+	auto body_block_yield_value_types = ControlFlowDialectOperationType::Detail::GetYieldValueTypesFromBlock(*pbody_block_value);
+	if (!body_block_yield_value_types.HasValue())
 		return false;
 
 	return true;
@@ -124,7 +134,7 @@ bool ControlFlowDialectOperationType::WhileOperationType::VerifyArguments(const 
 
 bool ControlFlowDialectOperationType::WhileOperationType::VerifyResults(const Vector<const ResultValue*>& results, const Vector<const Value*>& arguments) const
 {
-	auto body_block_yield_value_types = ControlFlowDialectOperationType::Detail::GetYieldValueTypesFromBlock(*DynamicCast<BlockValue>(*arguments[1]), GetBelongedDialect().GetBelongedContext());
+	auto body_block_yield_value_types = ControlFlowDialectOperationType::Detail::GetYieldValueTypesFromBlock(*DynamicCast<BlockValue>(*arguments[1])).Get();
 	if (results.GetSize() != body_block_yield_value_types.GetSize())
 		return false;
 	for (SizeType i = 0; i < results.GetSize(); ++i)
@@ -137,7 +147,12 @@ bool ControlFlowDialectOperationType::WhileOperationType::VerifyResults(const Ve
 
 SpaceGameEngine::Optional<SpaceGameEngine::Vector<const SpaceGameEngine::CommonIntermediateRepresentation::Type*>> ControlFlowDialectOperationType::WhileOperationType::InferReturnTypes(const Vector<const Value*>& arguments) const
 {
-	return ControlFlowDialectOperationType::Detail::GetYieldValueTypesFromBlock(*DynamicCast<BlockValue>(*arguments[1]), GetBelongedDialect().GetBelongedContext());
+	return ControlFlowDialectOperationType::Detail::GetYieldValueTypesFromBlock(*DynamicCast<BlockValue>(*arguments[1]));
+}
+
+SpaceGameEngine::Vector<const SpaceGameEngine::CommonIntermediateRepresentation::BlockValue*> ControlFlowDialectOperationType::WhileOperationType::GetRunnableBlocks(const Operation& operation) const
+{
+	return {DynamicCast<BlockValue>(*operation.GetArguments()[1])};
 }
 
 SGE_DEFINE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::CommonIntermediateRepresentation::Dialects::ControlFlowDialectOperationType::WhileOperationType);
@@ -159,29 +174,27 @@ bool ControlFlowDialectOperationType::YieldOperationType::VerifyArguments(const 
 
 SGE_DEFINE_TYPE_ID(COMMON_INTERMEDIATE_REPRESENTATION_API, SpaceGameEngine::CommonIntermediateRepresentation::Dialects::ControlFlowDialectOperationType::YieldOperationType);
 
-SpaceGameEngine::Vector<const SpaceGameEngine::CommonIntermediateRepresentation::Type*> ControlFlowDialectOperationType::Detail::GetYieldValueTypesFromBlock(const BlockValue& block, const Context& context)
+Optional<SpaceGameEngine::Vector<const SpaceGameEngine::CommonIntermediateRepresentation::Type*>> ControlFlowDialectOperationType::Detail::GetYieldValueTypesFromBlock(const BlockValue& block)
 {
 	Vector<const Type*> result;
+	bool has_yield_operation = false;
 	const auto& operations = block.GetOperations();
 	for (auto iter = operations.GetConstBegin(); iter != operations.GetConstEnd(); ++iter)
 	{
 		const auto& operation = *iter;
 		if (YieldOperationType::IsInstance(operation.GetOperationType()))
 		{
-			if (result.GetSize() != 0)
-				return Vector<const Type*>();	 // If there are multiple yield operations, return an empty vector.
-			if (operation.GetArgumentSize() == 0)
-				result.PushBack(&context.GetDialect<BaseDialect>().GetType(SGE_STR("Void")));	 // If the yield operation has no argument, return a vector with a single VoidType.
-			else
-				for (SizeType i = 0; i < operation.GetArgumentSize(); ++i)
-				{
-					const auto preference_value = DynamicCast<ReferenceValue>(operation.GetArgument(i));
-					SGE_ASSERT(NullPointerError, preference_value);	   // The argument of yield operation should be ReferenceValue.
-					result.PushBack(&preference_value->GetResultValue().GetType());
-				}
+			if (has_yield_operation)
+				return OptionalTag::EmptyOptional;	  // If there are multiple yield operations, return an empty optional.
+			has_yield_operation = true;
+			const auto& arguments = operation.GetArguments();
+			for (auto arg_iter = arguments.GetConstBegin(); arg_iter != arguments.GetConstEnd(); ++arg_iter)
+			{
+				const auto preference_value = DynamicCast<ReferenceValue>(**arg_iter);
+				SGE_ASSERT(NullPointerError, preference_value);	   // The argument of yield operation should be ReferenceValue.
+				result.PushBack(&preference_value->GetResultValue().GetType());
+			}
 		}
 	}
-	if (result.GetSize() == 0)
-		result.PushBack(&context.GetDialect<BaseDialect>().GetType(SGE_STR("Void")));	 // If there is no yield operation, return a vector with a single VoidType.
 	return result;
 }
